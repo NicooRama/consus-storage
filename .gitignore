@@ -1,0 +1,7 @@
+/node_modules/
+/logs/
+/dist/
+.idea/
+.env
+credentials.json
+token.json
