@@ -33,7 +33,7 @@ app.use(createErrorHandlerMiddleware(logger));
 app.use(createStorageErrorHandler(logger));
 
 export const server = app.listen(config.port, () => {
-    logger.info(`App listening`, {
+    logger.info(`Storage API listening`, {
         action: 'SERVER_START',
         result: Result.SUCCESS,
         params: {
