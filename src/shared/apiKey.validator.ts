@@ -6,5 +6,5 @@ export const apiKeyValidator = async (req: Request, res: Response, next: NextFun
     if(req.headers['x-api-key'] === config.apiKey) {
         return next();
     }
-    return next(new StorageError(400, 'x-api-key not provided or invalid', "Unauthorized"));
+    return next(new StorageError(401, 'x-api-key not provided or invalid', "Unauthorized"));
 }
