@@ -5,6 +5,7 @@ import {google} from "googleapis";
 import {OAuth2Client} from "google-auth-library";
 import {normalizeAndSplitInParts, normalizePath, writeBufferToFile} from "../../shared/file.utils";
 import axios from "axios";
+import {config} from '../../core/config';
 
 enum PersistMode  {
     CREATE,
@@ -14,10 +15,9 @@ enum PersistMode  {
 export class GoogleDriveService implements StorageService {
     keyName = "GOOGLE_DRIVE";
 
-    //TODO: Mover a config
-    TOKEN_PATH = 'token.json';
-    CREDENTIALS_PATH = 'credentials.json';
-    ROOT_FOLDER_NAME = 'Storage';
+    TOKEN_PATH = config.tokenPath;
+    CREDENTIALS_PATH = config.credentialsPath;
+    ROOT_FOLDER_NAME = config.rootFolderName;
 
     oAuth2Client: OAuth2Client;
     drive: any;
@@ -67,39 +67,6 @@ export class GoogleDriveService implements StorageService {
             result: CreateFolderResult.CREATED,
         };
     }
-
-    // findFoldersByName = async (name: string): Promise<any[]> => {
-    //     return await this.findFolders(`name='${name}'`);
-    // }
-
-    // findFolders = async (query: string): Promise<any[]> => {
-    //     try {
-    //         const result = await this.drive.files.list({
-    //             q: `${query} and mimeType = 'application/vnd.google-apps.folder' and trashed = false`,
-    //             fields: 'files(id, name, parents)',
-    //         })
-    //         return result.data.files;
-    //     } catch (e) {
-    //         throw e;
-    //     }
-    // }
-
-    // findFolderById = async (id: string): Promise<any> => {
-    //     let result;
-    //     try {
-    //         result = await this.drive.files.get({
-    //             fileId: id,
-    //         });
-    //     } catch (e) {
-    //         throw e;
-    //     }
-    //     return result.data;
-    // }
-
-    // findFolderByName = async (name: string): Promise<any> => {
-    //     const folders = await this.findFoldersByName(name);
-    //     return folders.length > 0 ? folders[0] : null;
-    // }
 
     findFiles = async (query: string, {onlyFolders = false} = {}): Promise<any[]> => {
         try {
