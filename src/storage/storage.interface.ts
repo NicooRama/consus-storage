@@ -5,6 +5,7 @@ export interface StorageService {
 
     createFolder: (name: string, pathTo?: string) => Promise<CreateFolderResponse>
     uploadMediaByUrl: (name: string, pathTo: string, url: string) => Promise<UploadMediaFileResponse>
+    listFiles: (path: string) => Promise<ListFilesResponse>;
 }
 
 export enum CreateFolderResult {
@@ -17,6 +18,12 @@ export type CreateFolderResponse = {
     key: string,
     result: CreateFolderResult
 };
+
+export type ListFilesResponse = {
+    name: string;
+    key: string;
+    previewLink: string;
+}[]
 
 export type UploadMediaFileResponse = {
     name: string,

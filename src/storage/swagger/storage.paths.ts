@@ -39,6 +39,51 @@ export const storagePaths = {
             }
         }
     },
+    '/api/storage/folders/files': {
+        post: {
+            summary: 'List folders files',
+            description: 'List files in the specified path (default: root)',
+            tags: ['Storage'],
+            parameters: [],
+            security: [],
+            requestBody: {
+                $ref: '#/components/requestBodies/ListFolderFilesRequestBody'
+            },
+            responses: {
+                200: {
+                    description: 'Folder files information',
+                    content: {
+                        'application/json': {
+                            schema: {
+                                type: 'array',
+                                items: {
+                                    type: 'object',
+                                    properties: {
+                                        name: {
+                                            type: 'string',
+                                            example: 'Example.jpg'
+                                        },
+                                        key: {
+                                            type: 'string',
+                                            example: '1rtvIrv6Q0LwunV1jMsAmVW0J5u0Ng_Tw',
+                                        },
+                                        previewLink: {
+                                            type: 'string',
+                                            example: 'https://drive.google.com/uc?export=download&id=1rtvIrv6Q0LwunV1jMsAmVW0J5u0Ng_Tw',
+                                        },
+                                        link: {
+                                            type: 'string',
+                                            example: 'https://drive.google.com/file/d/19Nd191u9bCtixmhjHg8PtM3JWRROoVVW/view',
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
     '/api/storage/files': {
         post: {
             summary: 'Upload a file',
@@ -80,5 +125,5 @@ export const storagePaths = {
                 }
             }
         }
-    }
+    },
 }

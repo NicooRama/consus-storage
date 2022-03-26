@@ -1,4 +1,10 @@
-import {CreateFolderResponse, CreateFolderResult, StorageService, UploadMediaFileResponse} from "../storage.interface";
+import {
+    CreateFolderResponse,
+    CreateFolderResult,
+    ListFilesResponse,
+    StorageService,
+    UploadMediaFileResponse
+} from "../storage.interface";
 import * as fs from "fs";
 import {readFileSync} from "fs";
 import {google} from "googleapis";
@@ -30,6 +36,18 @@ export class GoogleDriveService implements StorageService {
         const token = JSON.parse(readFileSync(this.TOKEN_PATH) as unknown as string)
         this.oAuth2Client.setCredentials(token);
         this.drive = google.drive({version: 'v3', auth: this.oAuth2Client});
+    }
+
+    listFiles = async (path: string): Promise<ListFilesResponse> => {
+        const pathToFind = normalizePath(path);
+        const folder = await this.findByPath(pathToFind, {onlyFolders: true});
+        const files = await this.findFiles(`'${folder.id}' in parents`);
+        return files.map((file) => ({
+            name: file.name,
+            key: file.id,
+            link: this.buildLink(file.id),
+            previewLink: this.buildPreviewLink(file.id)
+        }))
     }
 
     createFolder = async (name: string, pathTo: string = ""): Promise<CreateFolderResponse> => {
@@ -173,8 +191,16 @@ export class GoogleDriveService implements StorageService {
         return {
             name,
             key: id,
-            link: `https://drive.google.com/file/d/${id}/view`,
-            previewLink: `https://drive.google.com/uc?export=download&id=${id}`
+            link: this.buildLink(id),
+            previewLink: this.buildPreviewLink(id),
         };
+    }
+
+    buildLink(id: string){
+        return `https://drive.google.com/file/d/${id}/view`
+    }
+
+    buildPreviewLink(id: string){
+        return `https://drive.google.com/uc?export=download&id=${id}`
     }
 }

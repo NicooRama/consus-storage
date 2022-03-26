@@ -45,3 +45,21 @@ export const CreateFolderRequestBody = {
         }
     }
 }
+
+export const ListFolderFilesRequestBody = {
+    required: true,
+    content: {
+        'application/json': {
+            schema: {
+                type: 'object',
+                properties: {
+                    path: {
+                        type: 'string',
+                        example: "",
+                    }
+                },
+            }
+        }
+    }
+}
+

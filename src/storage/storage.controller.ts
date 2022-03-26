@@ -1,5 +1,11 @@
-import {CreateFolderResponse, CreateFolderResult, StorageService, UploadMediaFileResponse} from "./storage.interface";
-import {NextFunction, Request, Response} from "express";
+import {
+    CreateFolderResponse,
+    CreateFolderResult,
+    ListFilesResponse,
+    StorageService,
+    UploadMediaFileResponse
+} from "./storage.interface";
+import {NextFunction, Response} from "express";
 import {logger} from "../core/logger";
 import {LoggedRequest, Result} from "@consus/node-core";
 import {ProviderError} from "../core/provider.error";
@@ -55,9 +61,35 @@ export const StorageController = (storageService: StorageService) => {
         res.status(200).json(result);
     }
 
+    const listFolderFiles = async (req: LoggedRequest, res: Response, next: NextFunction): Promise<void> => {
+        const {path} = req.body;
+        logger.info("Trying to list folder files", {
+            req,
+            result: Result.IN_PROGRESS,
+            params: {path}
+        })
+
+        let result: ListFilesResponse;
+
+        try {
+            result = await storageService.listFiles(path);
+        } catch (e) {
+            return next(e);
+        }
+
+        logger.info("Folder files listed successfully", {
+            req,
+            result: Result.SUCCESS,
+            params: {path}
+        })
+
+        res.status(200).json(result);
+    }
+
     return {
         createFolder,
         uploadFile,
+        listFolderFiles,
     }
 };
 
