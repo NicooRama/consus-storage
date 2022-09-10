@@ -13,7 +13,7 @@ import {normalizeAndSplitInParts, normalizePath, writeBufferToFile} from "../../
 import axios from "axios";
 import {config} from '../../core/config';
 
-enum PersistMode  {
+enum PersistMode {
     CREATE,
     UPDATE,
 }
@@ -106,28 +106,35 @@ export class GoogleDriveService implements StorageService {
 
         let parent = folders.find(folder => folder.name === this.ROOT_FOLDER_NAME);
 
-        for(let i=0; i<pathParts.length; i++){
+        for (let i = 0; i < pathParts.length; i++) {
             parent = folders.find(folder => folder.name.toLowerCase() === pathParts[i].toLowerCase() && folder.parents.some(folderParent => folderParent === parent.id));
-            if(!parent) {
+            if (!parent) {
                 return null;
             }
         }
         return parent;
     }
 
+    uploadMediaByUrl = async (name: string, pathTo: string, url: string): Promise<UploadMediaFileResponse> => {
+        let response;
+        try {
+            response = await axios.get(url, {responseType: 'arraybuffer'})
+        } catch (e) {
+            throw e;
+        }
+        return await this.uploadMedia(name, pathTo, response.data);
+    }
+
+    uploadMediaByBase64 = async (name: string, pathTo: string, base64: string): Promise<UploadMediaFileResponse> => {
+        return await this.uploadMedia(name, pathTo, base64.split(/,(.+)/)[1]);
+    }
+
     /**
      * @param name: ei. photo.jpg
      * @param pathTo: ei. foo/bar
-     * @param url
+     * @param dataToPersist
      */
-    uploadMediaByUrl = async (name: string, pathTo: string, url: string): Promise<UploadMediaFileResponse> => {
-        let response;
-        try{
-            response = await axios.get(url, {responseType: 'arraybuffer'})
-        }catch(e){
-            throw e;
-        }
-
+    uploadMedia = async (name: string, pathTo: string, dataToPersist: any): Promise<UploadMediaFileResponse> => {
         const pathToStorage = normalizePath(pathTo);
         const pathToFind = `${pathToStorage}/${name}`;
 
@@ -137,7 +144,7 @@ export class GoogleDriveService implements StorageService {
 
         const parentFolder = await this.findByPath(pathToStorage, {onlyFolders: true});
 
-        const buffer = Buffer.from(response.data, "base64")
+        const buffer = Buffer.from(dataToPersist, "base64")
 
         try {
             await writeBufferToFile(name, buffer);
@@ -158,7 +165,7 @@ export class GoogleDriveService implements StorageService {
 
         let result;
         try {
-            if(mode === PersistMode.CREATE) {
+            if (mode === PersistMode.CREATE) {
                 result = await this.drive.files.create({
                     resource: {
                         ...fileMetadata,
@@ -184,8 +191,8 @@ export class GoogleDriveService implements StorageService {
             }
         });
 
-        const { data } = result;
-        const { id } = data;
+        const {data} = result;
+        const {id} = data;
 
 
         return {
@@ -196,11 +203,11 @@ export class GoogleDriveService implements StorageService {
         };
     }
 
-    buildLink(id: string){
+    buildLink(id: string) {
         return `https://drive.google.com/file/d/${id}/view`
     }
 
-    buildPreviewLink(id: string){
+    buildPreviewLink(id: string) {
         return `https://drive.google.com/uc?export=download&id=${id}`
     }
 }

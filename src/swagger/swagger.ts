@@ -1,8 +1,8 @@
 import {servers} from "./swagger.server";
 import {
     CreateFolderRequestBody,
-    ListFolderFilesRequestBody,
-    UploadMediaFileRequestBody
+    ListFolderFilesRequestBody, UploadMediaFileByBase64RequestBody,
+    UploadMediaFileByUrlRequestBody
 } from "../storage/swagger/storage.components";
 import {storagePaths} from "../storage/swagger/storage.paths";
 
@@ -20,7 +20,8 @@ export const swaggerDefinition = {
     components: {
         requestBodies: {
             CreateFolderRequestBody,
-            UploadMediaFileRequestBody,
+            UploadMediaFileByUrlRequestBody,
+            UploadMediaFileByBase64RequestBody,
             ListFolderFilesRequestBody,
         }
     }
