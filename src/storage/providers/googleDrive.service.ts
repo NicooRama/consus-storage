@@ -9,7 +9,7 @@ import * as fs from "fs";
 import {readFileSync} from "fs";
 import {google} from "googleapis";
 import {OAuth2Client} from "google-auth-library";
-import {normalizeAndSplitInParts, normalizePath, writeBufferToFile} from "../../shared/file.utils";
+import {normalizeAndSplitInParts, normalizePath, readFileToStream, writeBufferToFile} from "../../shared/file.utils";
 import axios from "axios";
 import {config} from '../../core/config';
 import {getImageByUrl} from "../storage.utils";
@@ -153,7 +153,7 @@ export class GoogleDriveService implements StorageService {
             throw e;
         }
 
-        const stream = fs.createReadStream(name);
+        const stream = readFileToStream(name);
 
         const fileMetadata = {
             'name': name,

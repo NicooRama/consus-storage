@@ -10,7 +10,7 @@ import FormData from 'form-data';
 import {config} from "../../../core/config";
 import {ImgUrCreateAlbumResponse, ImgUrUploadImageResponse} from "./imgur.interface";
 import {FolderModel} from "../../../db/folder.model";
-import {writeBufferToFile} from "../../../shared/file.utils";
+import {readFileToStream, writeBufferToFile} from "../../../shared/file.utils";
 import fs from "fs";
 import {Folder} from "../../../db/folder.interface";
 import {getImageByUrl} from "../../storage.utils";
@@ -81,7 +81,7 @@ export class ImgurService implements StorageService {
             throw e;
         }
 
-        const stream = fs.createReadStream(name);
+        const stream = readFileToStream(name);
 
         const form = new FormData();
         form.append('image', stream);

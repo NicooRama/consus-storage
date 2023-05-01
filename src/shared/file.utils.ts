@@ -2,7 +2,7 @@ import fs from "fs";
 
 export const writeBufferToFile = (name, buffer): Promise<void> => {
     return new Promise((resolve, reject) => {
-        fs.writeFile(name, buffer,  "binary",function(err) {
+        fs.writeFile(tempPath(name), buffer,  "binary",function(err) {
             if(err){
                 reject(err);
                 return;
@@ -11,6 +11,15 @@ export const writeBufferToFile = (name, buffer): Promise<void> => {
         });
     })
 };
+
+
+export const readFileToStream = (name) => {
+    return fs.createReadStream(tempPath(name));
+}
+
+const tempPath = (fileName: string) => {
+    return `/tmp/${fileName}`
+}
 
 export const normalizePath = (path?: string): string => {
     if(!path) return "";
