@@ -16,7 +16,9 @@ exports.swaggerDefinition = {
     components: {
         requestBodies: {
             CreateFolderRequestBody: storage_components_1.CreateFolderRequestBody,
-            UploadMediaFileRequestBody: storage_components_1.UploadMediaFileRequestBody,
+            UploadMediaFileByUrlRequestBody: storage_components_1.UploadMediaFileByUrlRequestBody,
+            UploadMediaFileByBase64RequestBody: storage_components_1.UploadMediaFileByBase64RequestBody,
+            ListFolderFilesRequestBody: storage_components_1.ListFolderFilesRequestBody,
         }
     }
 };

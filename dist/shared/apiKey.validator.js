@@ -16,6 +16,6 @@ exports.apiKeyValidator = (req, res, next) => __awaiter(void 0, void 0, void 0, 
     if (req.headers['x-api-key'] === config_1.config.apiKey) {
         return next();
     }
-    return next(new storage_error_1.StorageError(400, 'x-api-key not provided or invalid', "Unauthorized"));
+    return next(new storage_error_1.StorageError(401, 'x-api-key not provided or invalid', "Unauthorized"));
 });
 //# sourceMappingURL=apiKey.validator.js.map

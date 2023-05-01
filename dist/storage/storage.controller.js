@@ -36,9 +36,31 @@ exports.StorageController = (storageService) => {
         });
         res.status(response.result === storage_interface_1.CreateFolderResult.CREATED ? 201 : 200).json(response);
     });
-    const uploadFile = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    const uploadFileByBase64 = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+        const { name, path, data } = req.body;
+        const dataParam = data.substring(0, 10) + '...';
+        logger_1.logger.info("Trying to upload a file by base64", {
+            req,
+            result: node_core_1.Result.IN_PROGRESS,
+            params: { name, path, data: dataParam }
+        });
+        let result;
+        try {
+            result = yield storageService.uploadMediaByBase64(name, path, data);
+        }
+        catch (e) {
+            return next(e);
+        }
+        logger_1.logger.info("File upload by base64 successfully", {
+            req,
+            result: node_core_1.Result.SUCCESS,
+            params: { name, path, data: dataParam }
+        });
+        res.status(200).json(result);
+    });
+    const uploadFileByUrl = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
         const { name, path, url } = req.body;
-        logger_1.logger.info("Trying to upload a file", {
+        logger_1.logger.info("Trying to upload a file by url", {
             req,
             result: node_core_1.Result.IN_PROGRESS,
             params: { name, path, url }
@@ -50,16 +72,39 @@ exports.StorageController = (storageService) => {
         catch (e) {
             return next(e);
         }
-        logger_1.logger.info("File upload successfully", {
+        logger_1.logger.info("File upload by url successfully", {
             req,
             result: node_core_1.Result.SUCCESS,
             params: { name, path, url }
         });
         res.status(200).json(result);
     });
+    const listFolderFiles = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+        const { path } = req.body;
+        logger_1.logger.info("Trying to list folder files", {
+            req,
+            result: node_core_1.Result.IN_PROGRESS,
+            params: { path }
+        });
+        let result;
+        try {
+            result = yield storageService.listFiles(path);
+        }
+        catch (e) {
+            return next(e);
+        }
+        logger_1.logger.info("Folder files listed successfully", {
+            req,
+            result: node_core_1.Result.SUCCESS,
+            params: { path }
+        });
+        res.status(200).json(result);
+    });
     return {
         createFolder,
-        uploadFile: uploadFileByUrl,
+        uploadFileByUrl,
+        uploadFileByBase64,
+        listFolderFiles,
     };
 };
 //# sourceMappingURL=storage.controller.js.map

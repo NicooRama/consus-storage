@@ -34,10 +34,12 @@ const node_core_1 = require("@consus/node-core");
 const node_core_2 = require("@consus/node-core");
 const error_middleware_1 = require("./core/error.middleware");
 const storage_router_1 = require("./storage/storage.router");
-const googleDrive_service_1 = require("./storage/providers/googleDrive.service");
 const apiKey_validator_1 = require("./shared/apiKey.validator");
 const swagger_1 = require("./swagger/swagger");
+const mongo_1 = require("./core/mongo");
+const imgur_service_1 = require("./storage/providers/imgur/imgur.service");
 exports.app = express_1.default();
+mongo_1.connectToMongo();
 exports.app.use(cors_1.default({ credentials: true, origin: true, exposedHeaders: 'X-Total-Count' }));
 exports.app.use(compression_1.default());
 exports.app.use(body_parser_1.default.urlencoded({ extended: false }));
@@ -45,14 +47,15 @@ exports.app.use(body_parser_1.default.json({ limit: '50mb' }));
 exports.app.use(node_core_1.logId);
 exports.app.use(apiKey_validator_1.apiKeyValidator);
 exports.app.use('/api/documentation', swaggerUi.serve, swaggerUi.setup(swagger_1.swaggerDefinition));
-exports.app.use('/api/storage', storage_router_1.storageRouter(new googleDrive_service_1.GoogleDriveService()));
+// app.use('/api/storage', storageRouter(new GoogleDriveService()));
+exports.app.use('/api/storage', storage_router_1.storageRouter(new imgur_service_1.ImgurService()));
 exports.app.get("/api/health", (_, res) => {
     res.json({ status: "UP" });
 });
 exports.app.use(node_core_2.createErrorHandlerMiddleware(logger_1.logger));
 exports.app.use(error_middleware_1.createStorageErrorHandler(logger_1.logger));
 exports.server = exports.app.listen(config_1.config.port, () => {
-    logger_1.logger.info(`App listening`, {
+    logger_1.logger.info(`Storage API listening`, {
         action: 'SERVER_START',
         result: node_core_1.Result.SUCCESS,
         params: {

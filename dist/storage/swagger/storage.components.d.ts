@@ -1,4 +1,4 @@
-export declare const UploadMediaFileRequestBody: {
+export declare const UploadMediaFileByUrlRequestBody: {
     required: boolean;
     content: {
         'application/json': {
@@ -12,6 +12,30 @@ export declare const UploadMediaFileRequestBody: {
                     url: {
                         type: string;
                         example: string;
+                    };
+                    path: {
+                        type: string;
+                        example: string;
+                    };
+                };
+                required: string[];
+            };
+        };
+    };
+};
+export declare const UploadMediaFileByBase64RequestBody: {
+    required: boolean;
+    content: {
+        'application/json': {
+            schema: {
+                type: string;
+                properties: {
+                    name: {
+                        type: string;
+                        example: string;
+                    };
+                    data: {
+                        type: string;
                     };
                     path: {
                         type: string;
@@ -40,6 +64,22 @@ export declare const CreateFolderRequestBody: {
                     };
                 };
                 required: string[];
+            };
+        };
+    };
+};
+export declare const ListFolderFilesRequestBody: {
+    required: boolean;
+    content: {
+        'application/json': {
+            schema: {
+                type: string;
+                properties: {
+                    path: {
+                        type: string;
+                        example: string;
+                    };
+                };
             };
         };
     };

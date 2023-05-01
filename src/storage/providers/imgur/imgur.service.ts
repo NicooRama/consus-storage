@@ -4,7 +4,7 @@ import {
     ListFilesResponse,
     StorageService,
     UploadMediaFileResponse
-} from "storage/storage.interface";
+} from "../../storage.interface";
 import axios, {AxiosResponse} from 'axios';
 import FormData from 'form-data';
 import {config} from "../../../core/config";

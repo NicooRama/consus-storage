@@ -1,0 +1,14 @@
+{
+    "keep": {
+        "days": false,
+        "amount": 100
+    },
+    "auditLog": "logs\\.dd6c5020c107b7b47d2702b23e72d64c90a02bb3-audit.json",
+    "files": [
+        {
+            "date": 1682901590793,
+            "name": "logs\\storage.log.2023-04-30",
+            "hash": "c4076431de9716c54f7d0f556e2c4b0e"
+        }
+    ]
+}

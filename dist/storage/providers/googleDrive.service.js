@@ -27,9 +27,6 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.GoogleDriveService = void 0;
 const storage_interface_1 = require("../storage.interface");
@@ -37,7 +34,8 @@ const fs = __importStar(require("fs"));
 const fs_1 = require("fs");
 const googleapis_1 = require("googleapis");
 const file_utils_1 = require("../../shared/file.utils");
-const axios_1 = __importDefault(require("axios"));
+const config_1 = require("../../core/config");
+const storage_utils_1 = require("../storage.utils");
 var PersistMode;
 (function (PersistMode) {
     PersistMode[PersistMode["CREATE"] = 0] = "CREATE";
@@ -46,10 +44,20 @@ var PersistMode;
 class GoogleDriveService {
     constructor() {
         this.keyName = "GOOGLE_DRIVE";
-        //TODO: Mover a config
-        this.TOKEN_PATH = 'token.json';
-        this.CREDENTIALS_PATH = 'credentials.json';
-        this.ROOT_FOLDER_NAME = 'Storage';
+        this.TOKEN_PATH = config_1.config.tokenPath;
+        this.CREDENTIALS_PATH = config_1.config.credentialsPath;
+        this.ROOT_FOLDER_NAME = config_1.config.rootFolderName;
+        this.listFiles = (path) => __awaiter(this, void 0, void 0, function* () {
+            const pathToFind = file_utils_1.normalizePath(path);
+            const folder = yield this.findByPath(pathToFind, { onlyFolders: true });
+            const files = yield this.findFiles(`'${folder.id}' in parents`);
+            return files.map((file) => ({
+                name: file.name,
+                key: file.id,
+                link: this.buildLink(file.id),
+                previewLink: this.buildPreviewLink(file.id)
+            }));
+        });
         this.createFolder = (name, pathTo = "") => __awaiter(this, void 0, void 0, function* () {
             const pathToStorage = file_utils_1.normalizePath(pathTo);
             const pathToFind = `${pathToStorage}/${name}`;
@@ -82,35 +90,6 @@ class GoogleDriveService {
                 result: storage_interface_1.CreateFolderResult.CREATED,
             };
         });
-        // findFoldersByName = async (name: string): Promise<any[]> => {
-        //     return await this.findFolders(`name='${name}'`);
-        // }
-        // findFolders = async (query: string): Promise<any[]> => {
-        //     try {
-        //         const result = await this.drive.files.list({
-        //             q: `${query} and mimeType = 'application/vnd.google-apps.folder' and trashed = false`,
-        //             fields: 'files(id, name, parents)',
-        //         })
-        //         return result.data.files;
-        //     } catch (e) {
-        //         throw e;
-        //     }
-        // }
-        // findFolderById = async (id: string): Promise<any> => {
-        //     let result;
-        //     try {
-        //         result = await this.drive.files.get({
-        //             fileId: id,
-        //         });
-        //     } catch (e) {
-        //         throw e;
-        //     }
-        //     return result.data;
-        // }
-        // findFolderByName = async (name: string): Promise<any> => {
-        //     const folders = await this.findFoldersByName(name);
-        //     return folders.length > 0 ? folders[0] : null;
-        // }
         this.findFiles = (query, { onlyFolders = false } = {}) => __awaiter(this, void 0, void 0, function* () {
             try {
                 const result = yield this.drive.files.list({
@@ -137,25 +116,31 @@ class GoogleDriveService {
             }
             return parent;
         });
-        /**
-         * @param name: ei. photo.jpg
-         * @param pathTo: ei. foo/bar
-         * @param url
-         */
         this.uploadMediaByUrl = (name, pathTo, url) => __awaiter(this, void 0, void 0, function* () {
             let response;
             try {
-                response = yield axios_1.default.get(url, { responseType: 'arraybuffer' });
+                response = yield storage_utils_1.getImageByUrl(url);
             }
             catch (e) {
                 throw e;
             }
+            return yield this.uploadMedia(name, pathTo, response);
+        });
+        this.uploadMediaByBase64 = (name, pathTo, base64) => __awaiter(this, void 0, void 0, function* () {
+            return yield this.uploadMedia(name, pathTo, base64.split(/,(.+)/)[1]);
+        });
+        /**
+         * @param name: ei. photo.jpg
+         * @param pathTo: ei. foo/bar
+         * @param dataToPersist
+         */
+        this.uploadMedia = (name, pathTo, dataToPersist) => __awaiter(this, void 0, void 0, function* () {
             const pathToStorage = file_utils_1.normalizePath(pathTo);
             const pathToFind = `${pathToStorage}/${name}`;
             const file = yield this.findByPath(pathToFind, { onlyFolders: false });
             const mode = !file ? PersistMode.CREATE : PersistMode.UPDATE;
             const parentFolder = yield this.findByPath(pathToStorage, { onlyFolders: true });
-            const buffer = Buffer.from(response.data, "base64");
+            const buffer = Buffer.from(dataToPersist, "base64");
             try {
                 yield file_utils_1.writeBufferToFile(name, buffer);
             }
@@ -199,8 +184,8 @@ class GoogleDriveService {
             return {
                 name,
                 key: id,
-                link: `https://drive.google.com/file/d/${id}/view`,
-                previewLink: `https://drive.google.com/uc?export=download&id=${id}`
+                link: this.buildLink(id),
+                previewLink: this.buildPreviewLink(id),
             };
         });
         const credentials = JSON.parse(fs_1.readFileSync(this.CREDENTIALS_PATH));
@@ -209,6 +194,12 @@ class GoogleDriveService {
         const token = JSON.parse(fs_1.readFileSync(this.TOKEN_PATH));
         this.oAuth2Client.setCredentials(token);
         this.drive = googleapis_1.google.drive({ version: 'v3', auth: this.oAuth2Client });
+    }
+    buildLink(id) {
+        return `https://drive.google.com/file/d/${id}/view`;
+    }
+    buildPreviewLink(id) {
+        return `https://drive.google.com/uc?export=download&id=${id}`;
     }
 }
 exports.GoogleDriveService = GoogleDriveService;
