@@ -12,6 +12,7 @@ import {OAuth2Client} from "google-auth-library";
 import {normalizeAndSplitInParts, normalizePath, writeBufferToFile} from "../../shared/file.utils";
 import axios from "axios";
 import {config} from '../../core/config';
+import {getImageByUrl} from "../storage.utils";
 
 enum PersistMode {
     CREATE,
@@ -118,11 +119,11 @@ export class GoogleDriveService implements StorageService {
     uploadMediaByUrl = async (name: string, pathTo: string, url: string): Promise<UploadMediaFileResponse> => {
         let response;
         try {
-            response = await axios.get(url, {responseType: 'arraybuffer'})
+            response = await getImageByUrl(url);
         } catch (e) {
             throw e;
         }
-        return await this.uploadMedia(name, pathTo, response.data);
+        return await this.uploadMedia(name, pathTo, response);
     }
 
     uploadMediaByBase64 = async (name: string, pathTo: string, base64: string): Promise<UploadMediaFileResponse> => {
