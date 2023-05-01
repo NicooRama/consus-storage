@@ -10,7 +10,9 @@
     "start": "node dist/app.js",
     "start:watch": "nodemon -r tsconfig-paths/register ./src/app.ts",
     "fast-deploy": "git add . && git commit -m \"fast deploy\" && git push origin master",
-    "build": "tsc"
+    "prepublish": "npm run clean && tsc",
+    "build": "npm run clean && tsc",
+    "postinstall": "npm run clean && tsc"
   },
   "license": "ISC",
   "dependencies": {
