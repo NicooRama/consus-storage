@@ -13,6 +13,7 @@ import {apiKeyValidator} from "./shared/apiKey.validator";
 import {swaggerDefinition} from "./swagger/swagger";
 import {connectToMongo} from "./core/mongo";
 import {ImgurService} from "./storage/providers/imgur/imgur.service";
+import {SirvService} from "./storage/providers/sirv/sirv.service";
 
 export const app = express();
 
@@ -27,7 +28,7 @@ app.use(apiKeyValidator);
 
 app.use('/api/documentation', swaggerUi.serve, swaggerUi.setup(swaggerDefinition));
 // app.use('/api/storage', storageRouter(new GoogleDriveService()));
-app.use('/api/storage', storageRouter(new ImgurService()));
+app.use('/api/storage', storageRouter(new SirvService()));
 
 app.get("/api/health", (_, res) => {
     res.json({status: "UP"})

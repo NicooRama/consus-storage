@@ -38,6 +38,7 @@
     "passport": "^0.4.1",
     "passport-local": "^1.0.0",
     "qs": "^6.9.4",
+    "request": "^2.88.2",
     "swagger-ui-express": "^4.3.0",
     "winston": "^3.3.3",
     "winston-daily-rotate-file": "^4.5.0"

@@ -1,5 +1,5 @@
 import {StorageService} from "../../storage.interface";
-import {GoogleDriveService} from "../googleDrive.service";
+import {GoogleDriveService} from "../googleDrive/googleDrive.service";
 
 describe('integration', () => {
     const service: StorageService = new GoogleDriveService();

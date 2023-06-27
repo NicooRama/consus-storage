@@ -11,5 +11,7 @@ export const config = {
     rootFolderName: process.env.ROOT_FOLDER_NAME,
     imgBBApiKey: process.env.IMG_BB_API_KEY,
     imgUrAccessToken: process.env.IMG_UR_ACCESS_TOKEN,
-    mongoUri: process.env.MONGO_URI
+    mongoUri: process.env.MONGO_URI,
+    sirvClientId: process.env.SIRV_CLIENT_ID,
+    sirvClientSecret: process.env.SIRV_CLIENT_SECRET,
 };

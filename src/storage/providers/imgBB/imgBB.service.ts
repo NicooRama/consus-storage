@@ -3,9 +3,9 @@ import {
     ListFilesResponse,
     CreateFolderResponse,
     UploadMediaFileResponse
-} from "../storage.interface";
+} from "../../storage.interface";
 import axios, {AxiosInstance, AxiosResponse} from "axios";
-import {config} from "../../core/config";
+import {config} from "../../../core/config";
 import {ImgBBUploadResponse} from "./imgBB.interface";
 import FormData from 'form-data';
 

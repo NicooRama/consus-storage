@@ -17,6 +17,9 @@ export const readFileToStream = (name) => {
     return fs.createReadStream(tempPath(name));
 }
 
+export const readFile = name => {
+    return fs.readFileSync(tempPath(name));
+}
 const tempPath = (fileName: string) => {
     return `/tmp/${fileName}`
 }

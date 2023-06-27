@@ -25,7 +25,7 @@ jest.mock('axios', () => ({
     get: jest.fn(),
 }))
 
-import {GoogleDriveService} from "../googleDrive.service";
+import {GoogleDriveService} from "../googleDrive/googleDrive.service";
 import axios from 'axios';
 
 describe('googleDrive.service', () => {

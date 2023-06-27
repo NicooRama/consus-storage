@@ -4,15 +4,15 @@ import {
     ListFilesResponse,
     StorageService,
     UploadMediaFileResponse
-} from "../storage.interface";
+} from "../../storage.interface";
 import * as fs from "fs";
 import {readFileSync} from "fs";
 import {google} from "googleapis";
 import {OAuth2Client} from "google-auth-library";
-import {normalizeAndSplitInParts, normalizePath, readFileToStream, writeBufferToFile} from "../../shared/file.utils";
+import {normalizeAndSplitInParts, normalizePath, readFileToStream, writeBufferToFile} from "../../../shared/file.utils";
 import axios from "axios";
-import {config} from '../../core/config';
-import {getImageByUrl} from "../storage.utils";
+import {config} from '../../../core/config';
+import {getImageByUrl} from "../../storage.utils";
 
 enum PersistMode {
     CREATE,
