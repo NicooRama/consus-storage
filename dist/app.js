@@ -37,8 +37,11 @@ const storage_router_1 = require("./storage/storage.router");
 const apiKey_validator_1 = require("./shared/apiKey.validator");
 const swagger_1 = require("./swagger/swagger");
 const mongo_1 = require("./core/mongo");
-const imgur_service_1 = require("./storage/providers/imgur/imgur.service");
+const local_service_1 = require("./storage/providers/local/local.service");
+const baseUrl = '/storage';
+const apiBaseUrl = `${baseUrl}/api`;
 exports.app = express_1.default();
+exports.app.use(baseUrl, express_1.default.static(config_1.config.rootPath));
 mongo_1.connectToMongo();
 exports.app.use(cors_1.default({ credentials: true, origin: true, exposedHeaders: 'X-Total-Count' }));
 exports.app.use(compression_1.default());
@@ -46,10 +49,10 @@ exports.app.use(body_parser_1.default.urlencoded({ extended: false }));
 exports.app.use(body_parser_1.default.json({ limit: '50mb' }));
 exports.app.use(node_core_1.logId);
 exports.app.use(apiKey_validator_1.apiKeyValidator);
-exports.app.use('/api/documentation', swaggerUi.serve, swaggerUi.setup(swagger_1.swaggerDefinition));
+exports.app.use(`${apiBaseUrl}/documentation`, swaggerUi.serve, swaggerUi.setup(swagger_1.swaggerDefinition));
 // app.use('/api/storage', storageRouter(new GoogleDriveService()));
-exports.app.use('/api/storage', storage_router_1.storageRouter(new imgur_service_1.ImgurService()));
-exports.app.get("/api/health", (_, res) => {
+exports.app.use(`${apiBaseUrl}/storage`, storage_router_1.storageRouter(new local_service_1.LocalStorageService()));
+exports.app.get(`${apiBaseUrl}/health`, (_, res) => {
     res.json({ status: "UP" });
 });
 exports.app.use(node_core_2.createErrorHandlerMiddleware(logger_1.logger));
@@ -60,7 +63,8 @@ exports.server = exports.app.listen(config_1.config.port, () => {
         result: node_core_1.Result.SUCCESS,
         params: {
             mode: process.env.NODE_ENV || 'development',
-            port: config_1.config.port
+            port: config_1.config.port,
+            rootPath: config_1.config.rootPath,
         }
     });
 });

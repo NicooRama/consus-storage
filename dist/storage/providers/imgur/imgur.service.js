@@ -19,7 +19,6 @@ const form_data_1 = __importDefault(require("form-data"));
 const config_1 = require("../../../core/config");
 const folder_model_1 = require("../../../db/folder.model");
 const file_utils_1 = require("../../../shared/file.utils");
-const fs_1 = __importDefault(require("fs"));
 const storage_utils_1 = require("../../storage.utils");
 class ImgurService {
     constructor() {
@@ -77,7 +76,7 @@ class ImgurService {
             catch (e) {
                 throw e;
             }
-            const stream = fs_1.default.createReadStream(name);
+            const stream = file_utils_1.readFileToStream(name);
             const form = new form_data_1.default();
             form.append('image', stream);
             form.append('album', folder.externalId);

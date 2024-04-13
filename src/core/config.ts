@@ -1,9 +1,11 @@
 import {config as dotEnvConfig} from "dotenv";
+import path from "path";
 
 dotEnvConfig();
 
 export const config = {
     port: process.env.PORT,
+    host: process.env.HOST,
     apiKey: process.env.API_KEY,
     logsPath: process.env.LOGS_PATH,
     tokenPath: process.env.TOKEN_PATH,
@@ -14,4 +16,5 @@ export const config = {
     mongoUri: process.env.MONGO_URI,
     sirvClientId: process.env.SIRV_CLIENT_ID,
     sirvClientSecret: process.env.SIRV_CLIENT_SECRET,
+    rootPath: path.join(__dirname, '../../public'),
 };

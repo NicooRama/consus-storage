@@ -1,3 +1,0 @@
-[30-04-2023 21:39:51.615] - [INFO] - Starting database connection... - Action=START_DB - Result=IN_PROGRESS - Params={}
-[30-04-2023 21:39:51.646] - [INFO] - Storage API listening - Action=SERVER_START - Result=SUCCESS - Params={"mode":"development","port":"9614"}
-[30-04-2023 21:39:53.697] - [INFO] - Database connection started... - Action=START_DB - Result=SUCCESS - Params={}

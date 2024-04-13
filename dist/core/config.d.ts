@@ -1,5 +1,6 @@
 export declare const config: {
     port: string;
+    host: string;
     apiKey: string;
     logsPath: string;
     tokenPath: string;
@@ -8,4 +9,7 @@ export declare const config: {
     imgBBApiKey: string;
     imgUrAccessToken: string;
     mongoUri: string;
+    sirvClientId: string;
+    sirvClientSecret: string;
+    rootPath: string;
 };

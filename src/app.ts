@@ -12,10 +12,14 @@ import {storageRouter} from "./storage/storage.router";
 import {apiKeyValidator} from "./shared/apiKey.validator";
 import {swaggerDefinition} from "./swagger/swagger";
 import {connectToMongo} from "./core/mongo";
-import {ImgurService} from "./storage/providers/imgur/imgur.service";
-import {SirvService} from "./storage/providers/sirv/sirv.service";
+import {LocalStorageService} from "./storage/providers/local/local.service";
+
+const baseUrl = '/storage';
+const apiBaseUrl = `${baseUrl}/api`;
 
 export const app = express();
+
+app.use(baseUrl, express.static(config.rootPath));
 
 connectToMongo();
 
@@ -26,11 +30,12 @@ app.use(bodyParser.json({limit: '50mb'}));
 app.use(logId);
 app.use(apiKeyValidator);
 
-app.use('/api/documentation', swaggerUi.serve, swaggerUi.setup(swaggerDefinition));
-// app.use('/api/storage', storageRouter(new GoogleDriveService()));
-app.use('/api/storage', storageRouter(new SirvService()));
 
-app.get("/api/health", (_, res) => {
+app.use(`${apiBaseUrl}/documentation`, swaggerUi.serve, swaggerUi.setup(swaggerDefinition));
+// app.use('/api/storage', storageRouter(new GoogleDriveService()));
+app.use(`${apiBaseUrl}/storage`, storageRouter(new LocalStorageService()));
+
+app.get(`${apiBaseUrl}/health`, (_, res) => {
     res.json({status: "UP"})
 });
 
@@ -43,7 +48,8 @@ export const server = app.listen(config.port, () => {
         result: Result.SUCCESS,
         params: {
             mode: process.env.NODE_ENV || 'development',
-            port: config.port
+            port: config.port,
+            rootPath: config.rootPath,
         }
     });
 });

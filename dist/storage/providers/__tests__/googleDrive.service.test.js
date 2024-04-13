@@ -31,7 +31,7 @@ jest.mock('googleapis', () => ({
 jest.mock('axios', () => ({
     get: jest.fn(),
 }));
-const googleDrive_service_1 = require("../googleDrive.service");
+const googleDrive_service_1 = require("../googleDrive/googleDrive.service");
 describe('googleDrive.service', () => {
     const googleDriveService = new googleDrive_service_1.GoogleDriveService();
     const service = googleDriveService;

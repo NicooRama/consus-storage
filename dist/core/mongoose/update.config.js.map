@@ -1,1 +1,0 @@
-{"version":3,"file":"update.config.js","sourceRoot":"","sources":["../../../src/core/mongoose/update.config.ts"],"names":[],"mappings":";;;AAAa,QAAA,gBAAgB,GAAG;IAC5B,MAAM,EAAE,IAAI;IACZ,GAAG,EAAE,IAAI;IACT,aAAa,EAAE,IAAI;CACtB,CAAC","sourcesContent":["export const updateOneOptions = {\r\n    upsert: true,\r\n    new: true,\r\n    runValidators: true,\r\n};\r\n"]}

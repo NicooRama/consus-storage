@@ -9,7 +9,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-const googleDrive_service_1 = require("../googleDrive.service");
+const googleDrive_service_1 = require("../googleDrive/googleDrive.service");
 describe('integration', () => {
     const service = new googleDrive_service_1.GoogleDriveService();
     const url1 = 'https://us.123rf.com/450wm/outchill/outchill1712/outchill171201487/91259550-ejemplo-texto-escrito-en-sello-con-textura-vintage-de-goma-redonda-amarilla-.jpg';
