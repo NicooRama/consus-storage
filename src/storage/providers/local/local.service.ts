@@ -50,13 +50,17 @@ export class LocalStorageService implements StorageService {
         }
     }
 
+    generateLink = (path: string) => {
+        return `${this.host}/${path}`;
+    }
+
     uploadMediaByUrl = async (name: string, pathTo: string, url: string): Promise<UploadMediaFileResponse> => {
         const relativePath = pathLib.join(pathTo, name);
         const absolutePath = this.getAbsolutePath(relativePath);
         const key = this.generateKey(relativePath);
         const response = await getImageByUrl(url);
         await fs.appendFile(absolutePath, Buffer.from(response));
-        const link = pathLib.join(this.host, relativePath);
+        const link = this.generateLink(relativePath);
         return {
             name,
             key,
@@ -69,12 +73,11 @@ export class LocalStorageService implements StorageService {
         const relativePath = pathLib.join(pathTo, name);
         const absolutePath = this.getAbsolutePath(relativePath);
         const key = this.generateKey(relativePath);
-        console.log(key)
         const matches = base64.match(/^data:([A-Za-z-+/]+);base64,(.+)$/);
         // const type = matches[1];
         const data = matches[2];
         await fs.appendFile(absolutePath, Buffer.from(data, 'base64'));
-        const link = pathLib.join(this.host, relativePath);
+        const link = this.generateLink(relativePath);
         return {
             name,
             key,
@@ -89,7 +92,7 @@ export class LocalStorageService implements StorageService {
         return files.map(file => ({
             name: file,
             key: this.generateKey(pathLib.join(path, file)),
-            previewLink: pathLib.join(this.host, pathLib.join(path, file))
+            previewLink: this.generateLink(pathLib.join(path, file)),
         }));
     }
 }
