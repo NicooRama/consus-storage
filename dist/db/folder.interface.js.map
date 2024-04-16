@@ -1,1 +1,0 @@
-{"version":3,"file":"folder.interface.js","sourceRoot":"","sources":["../../src/db/folder.interface.ts"],"names":[],"mappings":"","sourcesContent":["export interface Folder {\r\n    _id: string;\r\n    externalId: string;\r\n    name: string;\r\n    provider: string;\r\n}\r\n"]}
