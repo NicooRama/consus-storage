@@ -9,7 +9,7 @@ import pathLib from 'path';
 import fsCbs from 'fs';
 import {StrUtils} from "@consus/js-utils";
 import {config} from "../../../core/config";
-import {getImageByUrl} from "../../storage.utils";
+import {getImageByUrl, getExtensionFromArrayBuffer} from "../../storage.utils";
 
 const fs = fsCbs.promises;
 
@@ -55,11 +55,18 @@ export class LocalStorageService implements StorageService {
     }
 
     uploadMediaByUrl = async (name: string, pathTo: string, url: string): Promise<UploadMediaFileResponse> => {
+        const response = await getImageByUrl(url);
+        const buffer = Buffer.from(response);
+
+        if(!name.includes('.')) {
+            name = name + '.' + getExtensionFromArrayBuffer(buffer);
+        }
+
         const relativePath = pathLib.join(pathTo, name);
         const absolutePath = this.getAbsolutePath(relativePath);
         const key = this.generateKey(relativePath);
-        const response = await getImageByUrl(url);
-        await fs.appendFile(absolutePath, Buffer.from(response));
+
+        await fs.appendFile(absolutePath, buffer);
         const link = this.generateLink(relativePath);
         return {
             name,
