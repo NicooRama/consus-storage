@@ -19,7 +19,7 @@ const apiBaseUrl = `${baseUrl}/api`;
 
 export const app = express();
 
-app.use(baseUrl, express.static(config.rootPath));
+app.use(`${baseUrl}/public`, express.static(config.rootPath));
 
 connectToMongo();
 
