@@ -26,7 +26,7 @@ connectToMongo();
 app.use(cors({credentials: true, origin: true, exposedHeaders: 'X-Total-Count'}));
 app.use(compression());
 app.use(bodyParser.urlencoded({extended: false}));
-app.use(bodyParser.json({limit: '50mb'}));
+app.use(bodyParser.json({limit: '100mb'}));
 app.use(logId);
 app.use(apiKeyValidator);
 

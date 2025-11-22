@@ -1,6 +1,7 @@
 import {
     CreateFolderResponse,
     CreateFolderResult, ListFilesResponse,
+    MulterFile,
     StorageService,
     UploadMediaFileResponse
 } from "../../storage.interface";
@@ -9,7 +10,7 @@ import pathLib from 'path';
 import fsCbs from 'fs';
 import {StrUtils} from "@consus/js-utils";
 import {config} from "../../../core/config";
-import {getImageByUrl, getExtensionFromArrayBuffer} from "../../storage.utils";
+import {getImageByUrl, getMediaByUrl, getExtensionFromArrayBuffer} from "../../storage.utils";
 
 const fs = fsCbs.promises;
 
@@ -84,6 +85,55 @@ export class LocalStorageService implements StorageService {
         // const type = matches[1];
         const data = matches[2];
         await fs.appendFile(absolutePath, Buffer.from(data, 'base64'));
+        const link = this.generateLink(relativePath);
+        return {
+            name,
+            key,
+            previewLink: link,
+            link: link
+        }
+    }
+
+    uploadVideoByUrl = async (name: string, pathTo: string, url: string): Promise<UploadMediaFileResponse> => {
+        const response = await getMediaByUrl(url);
+        const buffer = Buffer.from(response);
+
+        if(!name.includes('.')) {
+            name = name + '.' + getExtensionFromArrayBuffer(buffer);
+        }
+
+        const relativePath = pathLib.join(pathTo, name);
+        const absolutePath = this.getAbsolutePath(relativePath);
+        const key = this.generateKey(relativePath);
+
+        await fs.writeFile(absolutePath, buffer);
+        const link = this.generateLink(relativePath);
+        return {
+            name,
+            key,
+            previewLink: link,
+            link: link
+        }
+    }
+
+
+
+    uploadVideoMultipart = async (file: MulterFile, pathTo: string): Promise<UploadMediaFileResponse> => {
+        let name = file.originalname;
+        
+        // Auto-detect extension if not present
+        if(!name.includes('.')) {
+            const extension = getExtensionFromArrayBuffer(file.buffer);
+            if(extension) {
+                name = name + '.' + extension;
+            }
+        }
+
+        const relativePath = pathLib.join(pathTo, name);
+        const absolutePath = this.getAbsolutePath(relativePath);
+        const key = this.generateKey(relativePath);
+
+        await fs.writeFile(absolutePath, file.buffer);
         const link = this.generateLink(relativePath);
         return {
             name,

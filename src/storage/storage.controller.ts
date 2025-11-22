@@ -2,6 +2,7 @@ import {
     CreateFolderResponse,
     CreateFolderResult,
     ListFilesResponse,
+    MulterFile,
     StorageService,
     UploadMediaFileResponse
 } from "./storage.interface";
@@ -9,6 +10,10 @@ import {NextFunction, Response} from "express";
 import {logger} from "../core/logger";
 import {LoggedRequest, Result} from "@consus/node-core";
 import {ProviderError} from "../core/provider.error";
+
+interface MulterRequest {
+    file?: MulterFile;
+}
 
 export const StorageController = (storageService: StorageService) => {
     const createFolder = async (req: LoggedRequest, res: Response, next: NextFunction): Promise<void> => {
@@ -87,6 +92,65 @@ export const StorageController = (storageService: StorageService) => {
         res.status(200).json(result);
     }
 
+    const uploadVideoByUrl = async (req: LoggedRequest, res: Response, next: NextFunction): Promise<void> => {
+        const {name, path, url} = req.body;
+        logger.info("Trying to upload a video by url", {
+            req,
+            result: Result.IN_PROGRESS,
+            params: {name, path, url}
+        })
+
+        let result: UploadMediaFileResponse;
+
+        try {
+            result = await storageService.uploadVideoByUrl(name, path, url);
+        } catch (e) {
+            return next(e);
+        }
+
+        logger.info("Video upload by url successfully", {
+            req,
+            result: Result.SUCCESS,
+            params: {name, path, url}
+        })
+
+        res.status(200).json(result);
+    }
+
+
+
+    const uploadVideoMultipart = async (req: MulterRequest & LoggedRequest, res: Response, next: NextFunction): Promise<void> => {
+        const {path} = req.body;
+        const file = req.file;
+        
+        if (!file) {
+            res.status(400).json({ error: 'No video file uploaded' });
+            return;
+        }
+
+        logger.info("Trying to upload a video via multipart", {
+            req,
+            result: Result.IN_PROGRESS,
+            params: {path, filename: file.originalname, size: file.size}
+        })
+
+        let result: UploadMediaFileResponse;
+
+        try {
+            result = await storageService.uploadVideoMultipart(file, path);
+        } catch (e) {
+            return next(e);
+        }
+
+        logger.info("Video upload via multipart successfully", {
+            req,
+            result: Result.SUCCESS,
+            params: {path, filename: file.originalname, size: file.size}
+        })
+
+        res.status(200).json(result);
+    }
+
     const listFolderFiles = async (req: LoggedRequest, res: Response, next: NextFunction): Promise<void> => {
         const {path} = req.body;
         logger.info("Trying to list folder files", {
@@ -116,6 +180,8 @@ export const StorageController = (storageService: StorageService) => {
         createFolder,
         uploadFileByUrl,
         uploadFileByBase64,
+        uploadVideoByUrl,
+        uploadVideoMultipart,
         listFolderFiles,
     }
 };
