@@ -10,6 +10,7 @@
     "start": "node ./dist/app.js",
     "start:watch": "nodemon -r tsconfig-paths/register ./src/app.ts",
     "fast-deploy": "git add . && git commit -m \"fast deploy\" && git push origin master",
+    "deploy:local": "git pull origin master --no-ff --no-edit && npm run install && npm run build && cp ./.env ./dist/.env && pm2 restart storage",
     "clean": "rimraf ./dist/",
     "prepublish": "npm run clean && tsc",
     "build": "npm run clean && tsc",
