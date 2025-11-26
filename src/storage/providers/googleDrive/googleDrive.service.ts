@@ -204,6 +204,15 @@ export class GoogleDriveService implements StorageService {
         };
     }
 
+    async uploadVideoByUrl(name: string, pathTo: string, url: string): Promise<UploadMediaFileResponse> {
+        throw new Error('Not implemented')
+    }
+
+    async uploadVideoMultipart(name: string, file: any, pathTo: string): Promise<UploadMediaFileResponse> {
+        throw new Error('Not implemented')
+    }
+
+    
     buildLink(id: string) {
         return `https://drive.google.com/file/d/${id}/view`
     }

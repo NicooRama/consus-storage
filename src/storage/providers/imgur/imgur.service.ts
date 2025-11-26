@@ -2,18 +2,19 @@ import {
     CreateFolderResponse,
     CreateFolderResult,
     ListFilesResponse,
+    MulterFile,
     StorageService,
     UploadMediaFileResponse
 } from "../../storage.interface";
-import axios, {AxiosResponse} from 'axios';
+import axios, { AxiosResponse } from 'axios';
 import FormData from 'form-data';
-import {config} from "../../../core/config";
-import {ImgUrCreateAlbumResponse, ImgUrUploadImageResponse} from "./imgur.interface";
-import {FolderModel} from "../../../db/folder.model";
-import {readFileToStream, writeBufferToFile} from "../../../shared/file.utils";
+import { config } from "../../../core/config";
+import { ImgUrCreateAlbumResponse, ImgUrUploadImageResponse } from "./imgur.interface";
+import { FolderModel } from "../../../db/folder.model";
+import { readFileToStream, writeBufferToFile } from "../../../shared/file.utils";
 import fs from "fs";
-import {Folder} from "../../../db/folder.interface";
-import {getImageByUrl} from "../../storage.utils";
+import { Folder } from "../../../db/folder.interface";
+import { getImageByUrl } from "../../storage.utils";
 
 export class ImgurService implements StorageService {
     keyName = 'IMG_UR';
@@ -29,7 +30,7 @@ export class ImgurService implements StorageService {
      * @param pathTo
      */
     async createFolder(name: string, pathTo: string | undefined): Promise<CreateFolderResponse> {
-        const folder = await FolderModel.findOne({name});
+        const folder = await FolderModel.findOne({ name });
         if (folder) {
             return {
                 name,
@@ -68,7 +69,7 @@ export class ImgurService implements StorageService {
     }
 
     async uploadMedia(name: string, pathTo: string, dataToPersist: string) {
-        const folder: Folder = await FolderModel.findOne({name: pathTo});
+        const folder: Folder = await FolderModel.findOne({ name: pathTo });
         if (!folder) {
             throw new Error('Folder not found')
         }
@@ -118,6 +119,14 @@ export class ImgurService implements StorageService {
             throw e;
         }
         return await this.uploadMedia(name, pathTo, response);
+    }
+
+    async uploadVideoByUrl(name: string, pathTo: string, url: string): Promise<UploadMediaFileResponse> {
+        throw new Error('Not implemented')
+    }
+
+    async uploadVideoMultipart(name: string, file: MulterFile, pathTo: string): Promise<UploadMediaFileResponse> {
+        throw new Error('Not implemented')
     }
 
 }

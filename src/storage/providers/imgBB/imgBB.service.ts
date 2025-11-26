@@ -4,9 +4,9 @@ import {
     CreateFolderResponse,
     UploadMediaFileResponse
 } from "../../storage.interface";
-import axios, {AxiosInstance, AxiosResponse} from "axios";
-import {config} from "../../../core/config";
-import {ImgBBUploadResponse} from "./imgBB.interface";
+import axios, { AxiosInstance, AxiosResponse } from "axios";
+import { config } from "../../../core/config";
+import { ImgBBUploadResponse } from "./imgBB.interface";
 import FormData from 'form-data';
 
 export class ImgBBService implements StorageService {
@@ -62,4 +62,11 @@ export class ImgBBService implements StorageService {
         }
     }
 
+    async uploadVideoByUrl(name: string, pathTo: string, url: string): Promise<UploadMediaFileResponse> {
+        throw new Error('Not implemented')
+    }
+
+    async uploadVideoMultipart(name: string, file: any, pathTo: string): Promise<UploadMediaFileResponse> {
+        throw new Error('Not implemented')
+    }
 }

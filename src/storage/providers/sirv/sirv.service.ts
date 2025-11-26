@@ -4,11 +4,11 @@ import {
     StorageService,
     UploadMediaFileResponse
 } from "../../storage.interface";
-import axios, {AxiosInstance, AxiosResponse} from "axios";
-import {config} from "../../../core/config";
-import {SirvCreateFolderResponse, SirvFile, SirvLoginResponse, SirvReadFolderResponse} from "./sirv.interface";
-import {getImageByUrl} from "../../storage.utils";
-import {normalizePath, readFile, readFileToStream, writeBufferToFile} from "../../../shared/file.utils";
+import axios, { AxiosInstance, AxiosResponse } from "axios";
+import { config } from "../../../core/config";
+import { SirvCreateFolderResponse, SirvFile, SirvLoginResponse, SirvReadFolderResponse } from "./sirv.interface";
+import { getImageByUrl } from "../../storage.utils";
+import { normalizePath, readFile, readFileToStream, writeBufferToFile } from "../../../shared/file.utils";
 
 export class SirvService implements StorageService {
     keyName: string = "SIRV";
@@ -21,7 +21,7 @@ export class SirvService implements StorageService {
     }
 
     async login(): Promise<string> {
-        const response:AxiosResponse<SirvLoginResponse> = await this.instance.post(
+        const response: AxiosResponse<SirvLoginResponse> = await this.instance.post(
             '/token',
             {
                 'clientId': config.sirvClientId,
@@ -34,17 +34,17 @@ export class SirvService implements StorageService {
 
     async createFolder(name, pathTo: string = ''): Promise<CreateFolderResponse> {
         const exists = await this.existsFolder(name, pathTo);
-        if(exists) {
+        if (exists) {
             return {
                 name: name,
-                key: [pathTo,name].join('/'),
+                key: [pathTo, name].join('/'),
                 result: CreateFolderResult.NOT_MODIFIED
             }
         }
         const response: AxiosResponse<SirvCreateFolderResponse> = await this.instance.post(
             '/files/mkdir',
             {
-                'dirname': pathTo ? [pathTo,name].join('/') : name,
+                'dirname': pathTo ? [pathTo, name].join('/') : name,
             },
             {
                 headers: {
@@ -54,7 +54,7 @@ export class SirvService implements StorageService {
         );
         return {
             name: response.data.name,
-            key: [pathTo,name].join('/'),
+            key: [pathTo, name].join('/'),
             result: CreateFolderResult.CREATED
         }
     }
@@ -135,5 +135,13 @@ export class SirvService implements StorageService {
             previewLink: `https://partatyl.sirv.com${pathToStorage}`,
             link: `https://partatyl.sirv.com${pathToStorage}`
         }
+    }
+
+    async uploadVideoByUrl(name: string, pathTo: string, url: string): Promise<UploadMediaFileResponse> {
+        throw new Error('Not implemented')
+    }
+
+    async uploadVideoMultipart(name: string, file: any, pathTo: string): Promise<UploadMediaFileResponse> {
+        throw new Error('Not implemented')
     }
 }
