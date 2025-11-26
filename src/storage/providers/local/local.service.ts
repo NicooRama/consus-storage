@@ -27,6 +27,28 @@ export class LocalStorageService implements StorageService {
             .replace(/\./g, '-').replace(/\//g, '-').replace(/\\/g, '-').trim().replace(/ /g, '-').toLowerCase();
     }
 
+    private getExtensionFromMimeType = (mimeType: string): string | null => {
+        const extensionMap: { [key: string]: string } = {
+            'image/jpeg': '.jpg',
+            'image/jpg': '.jpg',
+            'image/png': '.png',
+            'image/gif': '.gif',
+            'image/webp': '.webp',
+            'image/svg+xml': '.svg',
+            'video/mp4': '.mp4',
+            'video/mpeg': '.mpeg',
+            'video/quicktime': '.mov',
+            'video/x-msvideo': '.avi',
+            'video/webm': '.webm',
+            'audio/mpeg': '.mp3',
+            'audio/wav': '.wav',
+            'audio/ogg': '.ogg',
+            'application/pdf': '.pdf'
+        };
+        
+        return extensionMap[mimeType] || null;
+    }
+
     private getAbsolutePath = (path: string, name?: string) => {
         return pathLib.join(this.rootPath, path, name || '');
     }
@@ -78,12 +100,26 @@ export class LocalStorageService implements StorageService {
     }
 
     uploadMediaByBase64 = async (name: string, pathTo: string, base64: string): Promise<UploadMediaFileResponse> => {
+        const matches = base64.match(/^data:([A-Za-z0-9\-+/]+);base64,(.+)$/);
+        if (!matches) {
+            throw new Error('Invalid base64 format. Expected format: data:[mediatype];base64,[data]');
+        }
+        
+        const mimeType = matches[1];
+        const data = matches[2];
+        
+        // Auto-detect extension from MIME type if not present
+        if (!name.includes('.')) {
+            const extension = this.getExtensionFromMimeType(mimeType);
+            if (extension) {
+                name = name + extension;
+            }
+        }
+        
         const relativePath = pathLib.join(pathTo, name);
         const absolutePath = this.getAbsolutePath(relativePath);
         const key = this.generateKey(relativePath);
-        const matches = base64.match(/^data:([A-Za-z-+/]+);base64,(.+)$/);
-        // const type = matches[1];
-        const data = matches[2];
+        
         await fs.appendFile(absolutePath, Buffer.from(data, 'base64'));
         const link = this.generateLink(relativePath);
         return {
@@ -116,13 +152,21 @@ export class LocalStorageService implements StorageService {
         }
     }
 
-
-
-    uploadVideoMultipart = async (file: MulterFile, pathTo: string): Promise<UploadMediaFileResponse> => {
-        let name = file.originalname;
-        
+    uploadVideoMultipart = async (name: string, file: MulterFile, pathTo: string): Promise<UploadMediaFileResponse> => {
         // Auto-detect extension if not present
         if(!name.includes('.')) {
+            if(file.originalname) {
+                const extension = pathLib.extname(file.originalname);
+                if(extension) {
+                    name = name + extension;
+                }
+            } else {
+                const extension = getExtensionFromArrayBuffer(file.buffer);
+                if(extension) {
+                    name = name + '.' + extension;
+                }
+            }
+
             const extension = getExtensionFromArrayBuffer(file.buffer);
             if(extension) {
                 name = name + '.' + extension;

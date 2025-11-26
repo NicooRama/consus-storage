@@ -19,8 +19,7 @@ export const uploadBase64FileSchema = Joi.object({
     name: Joi.string().max(100).required(),
     data: Joi.string().required().custom((value, helper) => {
         const fileRealLength = 3 * (value.length / 4);
-        // Increased limit from 5MB to 50MB to accommodate video files
-        if ((fileRealLength / 1024 / 1024) > 50) {
+        if ((fileRealLength / 1024 / 1024) > 150) {
             return helper.error("file.length")
         } else {
             return true
@@ -39,5 +38,6 @@ export const uploadVideoSchema = Joi.object({
 
 
 export const uploadMultipartVideoSchema = Joi.object({
+    name: Joi.string().max(100).required(),
     path: Joi.string().allow(''), //validar que tenga formato de path
 })
