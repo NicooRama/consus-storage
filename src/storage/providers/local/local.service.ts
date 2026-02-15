@@ -82,7 +82,10 @@ export class LocalStorageService implements StorageService {
         const buffer = Buffer.from(response);
 
         if(!name.includes('.')) {
-            name = name + '.' + getExtensionFromArrayBuffer(buffer);
+            const extension = getExtensionFromArrayBuffer(buffer);
+            if(extension) {
+                name = name + '.' + extension;
+            }
         }
 
         const relativePath = pathLib.join(pathTo, name);
@@ -135,7 +138,10 @@ export class LocalStorageService implements StorageService {
         const buffer = Buffer.from(response);
 
         if(!name.includes('.')) {
-            name = name + '.' + getExtensionFromArrayBuffer(buffer);
+            const extension = getExtensionFromArrayBuffer(buffer);
+            if(extension) {
+                name = name + '.' + extension;
+            }
         }
 
         const relativePath = pathLib.join(pathTo, name);
@@ -155,21 +161,21 @@ export class LocalStorageService implements StorageService {
     uploadVideoMultipart = async (name: string, file: MulterFile, pathTo: string): Promise<UploadMediaFileResponse> => {
         // Auto-detect extension if not present
         if(!name.includes('.')) {
+            let extension = '';
+            
             if(file.originalname) {
-                const extension = pathLib.extname(file.originalname);
-                if(extension) {
-                    name = name + extension;
-                }
-            } else {
-                const extension = getExtensionFromArrayBuffer(file.buffer);
-                if(extension) {
-                    name = name + '.' + extension;
+                extension = pathLib.extname(file.originalname);
+            }
+            
+            if(!extension) {
+                const detectedExtension = getExtensionFromArrayBuffer(file.buffer);
+                if(detectedExtension) {
+                    extension = '.' + detectedExtension;
                 }
             }
-
-            const extension = getExtensionFromArrayBuffer(file.buffer);
+            
             if(extension) {
-                name = name + '.' + extension;
+                name = name + extension;
             }
         }
 
