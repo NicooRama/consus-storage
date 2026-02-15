@@ -45,7 +45,7 @@ export class LocalStorageService implements StorageService {
             'audio/ogg': '.ogg',
             'application/pdf': '.pdf'
         };
-        
+
         return extensionMap[mimeType] || null;
     }
 
@@ -78,21 +78,11 @@ export class LocalStorageService implements StorageService {
     }
 
     uploadMediaByUrl = async (name: string, pathTo: string, url: string): Promise<UploadMediaFileResponse> => {
-        const response = await getImageByUrl(url);
-        const buffer = Buffer.from(response);
-
-        if(!name.includes('.')) {
-            const extension = getExtensionFromArrayBuffer(buffer);
-            if(extension) {
-                name = name + '.' + extension;
-            }
-        }
-
         const relativePath = pathLib.join(pathTo, name);
         const absolutePath = this.getAbsolutePath(relativePath);
         const key = this.generateKey(relativePath);
-
-        await fs.appendFile(absolutePath, buffer);
+        const response = await getImageByUrl(url);
+        await fs.appendFile(absolutePath, Buffer.from(response));
         const link = this.generateLink(relativePath);
         return {
             name,
@@ -102,15 +92,16 @@ export class LocalStorageService implements StorageService {
         }
     }
 
+
     uploadMediaByBase64 = async (name: string, pathTo: string, base64: string): Promise<UploadMediaFileResponse> => {
         const matches = base64.match(/^data:([A-Za-z0-9\-+/]+);base64,(.+)$/);
         if (!matches) {
             throw new Error('Invalid base64 format. Expected format: data:[mediatype];base64,[data]');
         }
-        
+
         const mimeType = matches[1];
         const data = matches[2];
-        
+
         // Auto-detect extension from MIME type if not present
         if (!name.includes('.')) {
             const extension = this.getExtensionFromMimeType(mimeType);
@@ -118,11 +109,11 @@ export class LocalStorageService implements StorageService {
                 name = name + extension;
             }
         }
-        
+
         const relativePath = pathLib.join(pathTo, name);
         const absolutePath = this.getAbsolutePath(relativePath);
         const key = this.generateKey(relativePath);
-        
+
         await fs.appendFile(absolutePath, Buffer.from(data, 'base64'));
         const link = this.generateLink(relativePath);
         return {
@@ -162,18 +153,18 @@ export class LocalStorageService implements StorageService {
         // Auto-detect extension if not present
         if(!name.includes('.')) {
             let extension = '';
-            
+
             if(file.originalname) {
                 extension = pathLib.extname(file.originalname);
             }
-            
+
             if(!extension) {
                 const detectedExtension = getExtensionFromArrayBuffer(file.buffer);
                 if(detectedExtension) {
                     extension = '.' + detectedExtension;
                 }
             }
-            
+
             if(extension) {
                 name = name + extension;
             }
