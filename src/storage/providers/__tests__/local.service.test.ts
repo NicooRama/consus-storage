@@ -4,12 +4,31 @@ import fs from 'fs';
 import path from 'path';
 import { config } from '../../../core/config';
 
+const testRootPath = path.join(__dirname, '__test_files__');
+
+const cleanFiles = async () => {
+    try {
+        const files = await fs.promises.readdir(testRootPath);
+        for (const file of files) {
+            const filePath = path.join(testRootPath, file);
+            const stat = await fs.promises.stat(filePath);
+            if (stat.isDirectory()) {
+                await fs.promises.rm(filePath, { recursive: true, force: true });
+            } else {
+                await fs.promises.unlink(filePath);
+            }
+        }
+    } catch (error) {
+        // Ignore errors during cleanup
+    }
+}
+
 describe('LocalStorageService - Integration Tests', () => {
     let service: LocalStorageService;
-    const testRootPath = path.join(__dirname, '__test_files__');
 
     beforeAll(async () => {
         // Create test directory
+        await cleanFiles();
         await fs.promises.mkdir(testRootPath, { recursive: true });
     });
 
@@ -20,21 +39,7 @@ describe('LocalStorageService - Integration Tests', () => {
     });
 
     afterEach(async () => {
-        // Clean up test files after each test
-        try {
-            const files = await fs.promises.readdir(testRootPath);
-            for (const file of files) {
-                const filePath = path.join(testRootPath, file);
-                const stat = await fs.promises.stat(filePath);
-                if (stat.isDirectory()) {
-                    await fs.promises.rm(filePath, { recursive: true, force: true });
-                } else {
-                    await fs.promises.unlink(filePath);
-                }
-            }
-        } catch (error) {
-            // Ignore errors during cleanup
-        }
+        await cleanFiles();
     });
 
     afterAll(async () => {
