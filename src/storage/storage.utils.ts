@@ -1,13 +1,43 @@
 import axios from "axios";
 
+const headers = {
+    "User-Agent":
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+
+    "Accept":
+        "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+
+    "Accept-Language":
+        "es-AR,es;q=0.9,en;q=0.8",
+
+    "Accept-Encoding":
+        "gzip, deflate, br",
+
+    "Connection":
+        "keep-alive",
+
+    "Cache-Control":
+        "no-cache"
+};
+
 export const getImageByUrl = async (url: string) => {
     let response;
     try {
-        response = await axios.get(url, {responseType: 'arraybuffer'})
+        response = await axios.get(url, {responseType: 'arraybuffer', headers})
     } catch (e) {
         throw e;
     };
-    return response.data;
+    const contentType = response.headers["content-type"];
+    let extension = "png"; // fallback
+    if (contentType.includes("webp")) extension = "webp";
+    else if (contentType.includes("png")) extension = "png";
+    else if (contentType.includes("jpeg")) extension = "jpg";
+    else if (contentType.includes("svg")) extension = "svg";
+
+    return {
+        data: response.data,
+        extension
+    };
 }
 
 export const getMediaByUrl = async (url: string) => {
@@ -74,17 +104,17 @@ export function getExtensionFromArrayBuffer(arrayBuffer) {
                 return null
         }
     }
-    
+
     // Additional check for MP4 files with different signatures
     if (uint8arr.length >= 8) {
         const extendedSignature = Array.from(uint8arr.slice(4, 8))
             .map(byte => String.fromCharCode(byte))
             .join('')
-        
+
         if (extendedSignature === 'ftyp') {
             return 'mp4'
         }
     }
-    
+
     return null
 }

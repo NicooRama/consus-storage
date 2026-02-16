@@ -50,6 +50,7 @@ export const server = app.listen(config.port, () => {
             mode: process.env.NODE_ENV || 'development',
             port: config.port,
             rootPath: config.rootPath,
+            apiKey: config.apiKey.substring(0, 4) + '...'
         }
     });
 });

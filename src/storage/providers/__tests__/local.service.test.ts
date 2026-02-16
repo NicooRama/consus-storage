@@ -161,7 +161,7 @@ describe('LocalStorageService - Integration Tests', () => {
 
             const result = await service.uploadMediaByUrl(fileName, pathTo, url);
 
-            const fileNameWithExtension = `${fileName}.jpeg`;
+            const fileNameWithExtension = `${fileName}.jpg`;
 
             expect(result).toEqual({
                 name: fileNameWithExtension,

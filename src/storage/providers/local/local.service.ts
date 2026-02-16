@@ -78,12 +78,13 @@ export class LocalStorageService implements StorageService {
     }
 
     uploadMediaByUrl = async (name: string, pathTo: string, url: string): Promise<UploadMediaFileResponse> => {
-        const response = await getImageByUrl(url);
-        const buffer = Buffer.from(response);
+        let {data, extension} = await getImageByUrl(url);
+
+        const buffer = Buffer.from(data);
+
 
         // Auto-detect extension from response if not present
         if (!name.includes('.')) {
-            const extension = getExtensionFromArrayBuffer(buffer);
             if (extension) {
                 name = name + '.' + extension;
             }
