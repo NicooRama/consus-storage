@@ -103,7 +103,7 @@ export const StorageController = (storageService: StorageService) => {
         let result: UploadMediaFileResponse;
 
         try {
-            result = await storageService.uploadVideoByUrl(name, path, url);
+            result = await storageService.uploadMediaByUrl(name, path, url);
         } catch (e) {
             return next(e);
         }
@@ -123,7 +123,7 @@ export const StorageController = (storageService: StorageService) => {
         const {path, name} = req.body;
         console.log(req.body);
         const file = req.file;
-        
+
         if (!file) {
             res.status(400).json({ error: 'No video file uploaded' });
             return;

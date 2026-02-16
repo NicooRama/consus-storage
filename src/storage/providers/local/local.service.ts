@@ -78,11 +78,21 @@ export class LocalStorageService implements StorageService {
     }
 
     uploadMediaByUrl = async (name: string, pathTo: string, url: string): Promise<UploadMediaFileResponse> => {
+        const response = await getImageByUrl(url);
+        const buffer = Buffer.from(response);
+
+        // Auto-detect extension from response if not present
+        if (!name.includes('.')) {
+            const extension = getExtensionFromArrayBuffer(buffer);
+            if (extension) {
+                name = name + '.' + extension;
+            }
+        }
+
         const relativePath = pathLib.join(pathTo, name);
         const absolutePath = this.getAbsolutePath(relativePath);
         const key = this.generateKey(relativePath);
-        const response = await getImageByUrl(url);
-        await fs.appendFile(absolutePath, Buffer.from(response));
+        await fs.appendFile(absolutePath, buffer);
         const link = this.generateLink(relativePath);
         return {
             name,
@@ -115,31 +125,6 @@ export class LocalStorageService implements StorageService {
         const key = this.generateKey(relativePath);
 
         await fs.appendFile(absolutePath, Buffer.from(data, 'base64'));
-        const link = this.generateLink(relativePath);
-        return {
-            name,
-            key,
-            previewLink: link,
-            link: link
-        }
-    }
-
-    uploadVideoByUrl = async (name: string, pathTo: string, url: string): Promise<UploadMediaFileResponse> => {
-        const response = await getMediaByUrl(url);
-        const buffer = Buffer.from(response);
-
-        if(!name.includes('.')) {
-            const extension = getExtensionFromArrayBuffer(buffer);
-            if(extension) {
-                name = name + '.' + extension;
-            }
-        }
-
-        const relativePath = pathLib.join(pathTo, name);
-        const absolutePath = this.getAbsolutePath(relativePath);
-        const key = this.generateKey(relativePath);
-
-        await fs.writeFile(absolutePath, buffer);
         const link = this.generateLink(relativePath);
         return {
             name,

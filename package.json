@@ -8,13 +8,15 @@
     "test": "jest",
     "start-dev": "ts-node -r tsconfig-paths/register ./src/app.ts",
     "start": "node ./dist/app.js",
+    "test:coverage": "jest --coverage --forceExit",
     "start:watch": "nodemon -r tsconfig-paths/register ./src/app.ts",
     "fast-deploy": "git add . && git commit -m \"fast deploy\" && git push origin master",
     "deploy:local": "git pull origin master --no-ff --no-edit && npm install && npm run build && cp ./.env ./dist/.env && pm2 restart storage",
     "clean": "rimraf ./dist/",
     "prepublish": "npm run clean && tsc",
     "build": "npm run clean && tsc",
-    "postinstall": "npm run clean && tsc"
+    "postinstall": "npm run clean && tsc",
+    "prepare": "husky install"
   },
   "license": "ISC",
   "dependencies": {
@@ -59,6 +61,7 @@
     "ts-jest": "^26.0.0",
     "ts-node": "^8.10.1",
     "tsconfig-paths": "^3.9.0",
-    "typescript": "^3.9.3"
+    "typescript": "^3.9.3",
+    "husky": "^8.0.3"
   }
 }
