@@ -1,0 +1,15 @@
+services:
+  consus-storage:
+    build:
+      context: .
+      args:
+        BITBUCKET_TOKEN: ${BITBUCKET_TOKEN}
+        BRANCH: ${BRANCH:-master}
+    container_name: consus-storage-app
+    ports:
+      - "9614:9614"
+    volumes:
+      - "D:/Kaizen/Storage:/app/public"
+    env_file:
+      - .env.production
+    restart: unless-stopped

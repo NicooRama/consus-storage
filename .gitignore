@@ -4,6 +4,7 @@
 .idea/
 /public/
 .env
+.env.production
 credentials.json
 token.json
 /coverage
