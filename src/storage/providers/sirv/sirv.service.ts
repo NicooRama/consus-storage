@@ -133,6 +133,7 @@ export class SirvService implements StorageService {
             name: name,
             key: pathToStorage,
             previewLink: `https://partatyl.sirv.com${pathToStorage}`,
+            relativePath: pathToStorage,
             link: `https://partatyl.sirv.com${pathToStorage}`
         }
     }

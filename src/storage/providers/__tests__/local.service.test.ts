@@ -138,6 +138,7 @@ describe('LocalStorageService - Integration Tests', () => {
                 name: fileName,
                 key: expect.any(String),
                 previewLink: expect.stringContaining(fileName),
+                relativePath: expect.stringContaining(fileName),
                 link: expect.stringContaining(fileName),
             });
 
@@ -167,6 +168,7 @@ describe('LocalStorageService - Integration Tests', () => {
                 name: fileNameWithExtension,
                 key: expect.any(String),
                 previewLink: expect.stringContaining(fileNameWithExtension),
+                relativePath: expect.stringContaining(fileNameWithExtension),
                 link: expect.stringContaining(fileNameWithExtension),
             });
 
@@ -197,6 +199,7 @@ describe('LocalStorageService - Integration Tests', () => {
                 name: fileName,
                 key: expect.any(String),
                 previewLink: expect.stringContaining(fileName),
+                relativePath: expect.stringContaining(fileName),
                 link: expect.stringContaining(fileName),
             });
 
@@ -297,6 +300,7 @@ describe('LocalStorageService - Integration Tests', () => {
                 name: fileName,
                 key: expect.any(String),
                 previewLink: expect.stringContaining(fileName),
+                relativePath: expect.stringContaining(fileName),
                 link: expect.stringContaining(fileName),
             });
 

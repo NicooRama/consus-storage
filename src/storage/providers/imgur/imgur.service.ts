@@ -103,7 +103,8 @@ export class ImgurService implements StorageService {
             name: response.data.data.name,
             key: response.data.data.id,
             link: response.data.data.link,
-            previewLink: response.data.data.link
+            previewLink: response.data.data.link,
+            relativePath: new URL(response.data.data.link).pathname
         };
     }
 

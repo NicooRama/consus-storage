@@ -196,11 +196,14 @@ export class GoogleDriveService implements StorageService {
         const {id} = data;
 
 
+        const previewLink = this.buildPreviewLink(id);
+        const parsedPreviewLink = new URL(previewLink);
         return {
             name,
             key: id,
             link: this.buildLink(id),
-            previewLink: this.buildPreviewLink(id),
+            previewLink,
+            relativePath: parsedPreviewLink.pathname + parsedPreviewLink.search,
         };
     }
 

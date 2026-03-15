@@ -99,6 +99,7 @@ export class LocalStorageService implements StorageService {
             name,
             key,
             previewLink: link,
+            relativePath: `/${relativePath}`,
             link: link
         }
     }
@@ -131,6 +132,7 @@ export class LocalStorageService implements StorageService {
             name,
             key,
             previewLink: link,
+            relativePath: `/${relativePath}`,
             link: link
         }
     }
@@ -166,6 +168,7 @@ export class LocalStorageService implements StorageService {
             name,
             key,
             previewLink: link,
+            relativePath: `/${relativePath}`,
             link: link
         }
     }

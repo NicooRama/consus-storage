@@ -41,5 +41,6 @@ export type UploadMediaFileResponse = {
     name: string,
     key: string,
     previewLink?: string,
+    relativePath?: string,
     link: string
 }

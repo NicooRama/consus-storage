@@ -53,6 +53,7 @@ export class ImgBBService implements StorageService {
                 name: response.data.data.image.name,
                 key: response.data.data.image.name,
                 previewLink: response.data.data.display_url,
+                relativePath: new URL(response.data.data.display_url).pathname,
                 link: response.data.data.url,
             }
         } catch (e) {
