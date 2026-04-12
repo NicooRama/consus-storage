@@ -7,7 +7,7 @@ This guide explains how to enable efficient multipart file uploads as an alterna
 - **Efficiency**: No base64 encoding overhead (~33% size increase)
 - **Memory Usage**: Streaming uploads instead of loading entire file in memory
 - **Performance**: Direct binary transfer
-- **File Size**: Better handling of large video files
+- **File Size**: Better handling of large media files
 
 ## Installation Required
 
@@ -19,29 +19,22 @@ npm install multer @types/multer
 
 ## Enable Multipart Routes
 
-After installing multer, uncomment the multipart routes in `src/storage/storage.router.ts`:
+After installing multer, the multipart route is available in `src/storage/storage.router.ts`:
 
 ```typescript
-// Uncomment these lines:
-import { uploadFile, uploadVideo, handleMulterError } from './multer.config';
-router.post('/files/upload', uploadFile, handleMulterError, [validateBody(uploadMultipartFileSchema)], controller.uploadFileMultipart)
-router.post('/videos/upload', uploadVideo, handleMulterError, [validateBody(uploadMultipartVideoSchema)], controller.uploadVideoMultipart)
+import { uploadMedia, handleMulterError } from './multer.config';
+router.post('/media/upload', uploadMedia, handleMulterError, [validateBody(uploadMultipartMediaSchema)], controller.uploadMediaMultipart)
 ```
 
-## New API Endpoints
+## API Endpoint
 
-### Upload File (Multipart)
-- **POST** `/storage/api/storage/files/upload`
+### Upload Media (Multipart)
+- **POST** `/storage/api/storage/media/upload`
 - **Content-Type**: `multipart/form-data`
+- **Accepted file types**: Images, audio, and video files
 - **Fields**:
-  - `file`: The file to upload
-  - `path`: Destination path (optional)
-
-### Upload Video (Multipart)
-- **POST** `/storage/api/storage/videos/upload`
-- **Content-Type**: `multipart/form-data`
-- **Fields**:
-  - `video`: The video file to upload
+  - `file`: The media file to upload
+  - `name`: File name
   - `path`: Destination path (optional)
 
 ## Usage Examples
@@ -49,10 +42,11 @@ router.post('/videos/upload', uploadVideo, handleMulterError, [validateBody(uplo
 ### JavaScript/Fetch
 ```javascript
 const formData = new FormData();
-formData.append('video', videoFile);
-formData.append('path', 'videos/');
+formData.append('file', mediaFile);
+formData.append('name', 'my-file');
+formData.append('path', 'uploads/');
 
-fetch('/storage/api/storage/videos/upload', {
+fetch('/storage/api/storage/media/upload', {
   method: 'POST',
   body: formData
 });
@@ -61,28 +55,31 @@ fetch('/storage/api/storage/videos/upload', {
 ### cURL
 ```bash
 curl -X POST \
-  -F "video=@/path/to/video.mp4" \
-  -F "path=videos/" \
-  http://localhost:3000/storage/api/storage/videos/upload
+  -F "file=@/path/to/media.mp4" \
+  -F "name=my-file" \
+  -F "path=uploads/" \
+  http://localhost:3000/storage/api/storage/media/upload
 ```
 
 ### HTML Form
 ```html
-<form action="/storage/api/storage/videos/upload" method="post" enctype="multipart/form-data">
-  <input type="file" name="video" accept="video/*" required>
-  <input type="text" name="path" placeholder="videos/">
-  <button type="submit">Upload Video</button>
+<form action="/storage/api/storage/media/upload" method="post" enctype="multipart/form-data">
+  <input type="file" name="file" accept="image/*,audio/*,video/*" required>
+  <input type="text" name="name" placeholder="my-file">
+  <input type="text" name="path" placeholder="uploads/">
+  <button type="submit">Upload Media</button>
 </form>
 ```
 
 ## Configuration
 
 ### File Size Limits
-- General files: 100MB
-- Video files: 500MB
+- Media files: 150MB
 
-### Supported Video Formats
-- MP4, WebM, AVI, MOV, FLV, MKV
+### Supported Formats
+- **Images**: JPEG, PNG, GIF, WebP, SVG
+- **Audio**: MP3, WAV, OGG
+- **Video**: MP4, WebM, AVI, MOV, MPEG
 - Auto-detection based on file signature
 
 ## Benefits Over Base64
@@ -99,7 +96,7 @@ curl -X POST \
 
 The system handles various upload errors:
 - File too large
-- Invalid file type (for video endpoint)
+- Invalid file type (only images, audio, and video accepted)
 - Missing file
 - Disk space issues
 
@@ -107,5 +104,5 @@ The system handles various upload errors:
 
 - Files are stored in memory temporarily using `multer.memoryStorage()`
 - Automatic file extension detection
-- Proper MIME type validation for videos
+- Proper MIME type validation for images, audio, and video
 - Comprehensive logging for debugging

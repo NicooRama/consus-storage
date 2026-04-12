@@ -126,7 +126,7 @@ export class ImgurService implements StorageService {
         throw new Error('Not implemented')
     }
 
-    async uploadVideoMultipart(name: string, file: MulterFile, pathTo: string): Promise<UploadMediaFileResponse> {
+    async uploadMediaMultipart(name: string, file: MulterFile, pathTo: string): Promise<UploadMediaFileResponse> {
         throw new Error('Not implemented')
     }
 

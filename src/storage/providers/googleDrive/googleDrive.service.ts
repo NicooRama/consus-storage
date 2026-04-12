@@ -211,7 +211,7 @@ export class GoogleDriveService implements StorageService {
         throw new Error('Not implemented')
     }
 
-    async uploadVideoMultipart(name: string, file: any, pathTo: string): Promise<UploadMediaFileResponse> {
+    async uploadMediaMultipart(name: string, file: any, pathTo: string): Promise<UploadMediaFileResponse> {
         throw new Error('Not implemented')
     }
 

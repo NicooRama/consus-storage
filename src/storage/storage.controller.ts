@@ -119,17 +119,17 @@ export const StorageController = (storageService: StorageService) => {
 
 
 
-    const uploadVideoMultipart = async (req: MulterRequest & LoggedRequest, res: Response, next: NextFunction): Promise<void> => {
+    const uploadMediaMultipart = async (req: MulterRequest & LoggedRequest, res: Response, next: NextFunction): Promise<void> => {
         const {path, name} = req.body;
         console.log(req.body);
         const file = req.file;
 
         if (!file) {
-            res.status(400).json({ error: 'No video file uploaded' });
+            res.status(400).json({ error: 'No media file uploaded' });
             return;
         }
 
-        logger.info("Trying to upload a video via multipart", {
+        logger.info("Trying to upload a media file via multipart", {
             req,
             result: Result.IN_PROGRESS,
             params: {path, filename: file.originalname, size: file.size}
@@ -138,12 +138,12 @@ export const StorageController = (storageService: StorageService) => {
         let result: UploadMediaFileResponse;
 
         try {
-            result = await storageService.uploadVideoMultipart(name, file, path);
+            result = await storageService.uploadMediaMultipart(name, file, path);
         } catch (e) {
             return next(e);
         }
 
-        logger.info("Video upload via multipart successfully", {
+        logger.info("Media file upload via multipart successfully", {
             req,
             result: Result.SUCCESS,
             params: {path, filename: name, size: file.size}
@@ -182,7 +182,7 @@ export const StorageController = (storageService: StorageService) => {
         uploadFileByUrl,
         uploadFileByBase64,
         uploadVideoByUrl,
-        uploadVideoMultipart,
+        uploadMediaMultipart,
         listFolderFiles,
     }
 };

@@ -126,6 +126,77 @@ export const storagePaths = {
             }
         }
     },
+    '/api/storage/media/upload': {
+        post: {
+            summary: 'Upload a media file via multipart',
+            description: 'Upload an image, audio, or video file via multipart form data in the specified path (default: root)',
+            tags: ['Storage'],
+            parameters: [],
+            security: [],
+            requestBody: {
+                content: {
+                    'multipart/form-data': {
+                        schema: {
+                            type: 'object',
+                            required: ['name', 'file'],
+                            properties: {
+                                name: {
+                                    type: 'string',
+                                    example: 'my-media-file',
+                                },
+                                path: {
+                                    type: 'string',
+                                    example: 'uploads',
+                                },
+                                file: {
+                                    type: 'string',
+                                    format: 'binary',
+                                    description: 'Image, audio, or video file',
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            responses: {
+                200: {
+                    description: 'File information',
+                    content: {
+                        'application/json': {
+                            schema: {
+                                type: 'object',
+                                properties: {
+                                    name: {
+                                        type: 'string',
+                                        example: 'my-media-file.mp4'
+                                    },
+                                    key: {
+                                        type: 'string',
+                                        example: 'uploads-my-media-file-mp4',
+                                    },
+                                    previewLink: {
+                                        type: 'string',
+                                        example: 'http://localhost:3000/uploads/my-media-file.mp4',
+                                    },
+                                    relativePath: {
+                                        type: 'string',
+                                        example: '/uploads/my-media-file.mp4',
+                                    },
+                                    link: {
+                                        type: 'string',
+                                        example: 'http://localhost:3000/uploads/my-media-file.mp4',
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                400: {
+                    description: 'Bad request - no file uploaded or invalid file type',
+                }
+            }
+        }
+    },
     '/api/storage/files/base64': {
         post: {
             summary: 'Upload a file',

@@ -16,7 +16,7 @@ export interface StorageService {
     createFolder: (name: string, pathTo?: string) => Promise<CreateFolderResponse>
     uploadMediaByUrl: (name: string, pathTo: string, url: string) => Promise<UploadMediaFileResponse>
     uploadMediaByBase64: (name: string, pathTo: string, base64: string) => Promise<UploadMediaFileResponse>
-    uploadVideoMultipart: (name: string, file: MulterFile, pathTo: string) => Promise<UploadMediaFileResponse>
+    uploadMediaMultipart: (name: string, file: MulterFile, pathTo: string) => Promise<UploadMediaFileResponse>
     listFiles: (path: string) => Promise<ListFilesResponse>;
 }
 

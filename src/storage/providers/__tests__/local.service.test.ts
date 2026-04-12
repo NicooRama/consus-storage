@@ -279,7 +279,7 @@ describe('LocalStorageService - Integration Tests', () => {
         });
     });
 
-    describe('uploadVideoMultipart', () => {
+    describe('uploadMediaMultipart', () => {
         it('should upload video from multipart file successfully', async () => {
             const fileName = 'test-video.mp4';
             const pathTo = 'uploads';
@@ -294,7 +294,7 @@ describe('LocalStorageService - Integration Tests', () => {
 
             await fs.promises.mkdir(path.join(testRootPath, pathTo), { recursive: true });
 
-            const result = await service.uploadVideoMultipart(fileName, mockFile, pathTo);
+            const result = await service.uploadMediaMultipart(fileName, mockFile, pathTo);
 
             expect(result).toEqual({
                 name: fileName,
@@ -326,7 +326,7 @@ describe('LocalStorageService - Integration Tests', () => {
 
             await fs.promises.mkdir(path.join(testRootPath, pathTo), { recursive: true });
 
-            const result = await service.uploadVideoMultipart(fileName, mockFile, pathTo);
+            const result = await service.uploadMediaMultipart(fileName, mockFile, pathTo);
 
             expect(result.name).toBe('test-video.mp4');
 
@@ -349,7 +349,7 @@ describe('LocalStorageService - Integration Tests', () => {
 
             await fs.promises.mkdir(path.join(testRootPath, pathTo), { recursive: true });
 
-            const result = await service.uploadVideoMultipart(fileName, mockFile, pathTo);
+            const result = await service.uploadMediaMultipart(fileName, mockFile, pathTo);
 
             expect(result.name).toBe('test-video.webm');
 

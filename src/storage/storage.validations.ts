@@ -37,7 +37,7 @@ export const uploadVideoSchema = Joi.object({
 
 
 
-export const uploadMultipartVideoSchema = Joi.object({
+export const uploadMultipartMediaSchema = Joi.object({
     name: Joi.string().max(100).required(),
     path: Joi.string().allow(''), //validar que tenga formato de path
 })

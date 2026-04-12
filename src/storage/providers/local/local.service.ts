@@ -137,7 +137,7 @@ export class LocalStorageService implements StorageService {
         }
     }
 
-    uploadVideoMultipart = async (name: string, file: MulterFile, pathTo: string): Promise<UploadMediaFileResponse> => {
+    uploadMediaMultipart = async (name: string, file: MulterFile, pathTo: string): Promise<UploadMediaFileResponse> => {
         // Auto-detect extension if not present
         if(!name.includes('.')) {
             let extension = '';

@@ -7,22 +7,22 @@ import { MulterFile } from './storage.interface';
 // Memory storage configuration - files are stored in memory as Buffer
 const storage = multer.memoryStorage();
 
-// File filter for videos only
-const videoFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
-    // Accept only video files
-    if (file.mimetype.startsWith('video/')) {
+// File filter for media files (images, audio, video)
+const mediaFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
+    // Accept image, audio, and video files
+    if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('audio/') || file.mimetype.startsWith('video/')) {
         cb(null, true);
     } else {
         cb(null, false);
     }
 };
 
-// Video file upload configuration
-export const uploadVideo = multer({
+// Media file upload configuration
+export const uploadMedia = multer({
     storage: storage,
-    fileFilter: videoFilter,
+    fileFilter: mediaFilter,
     limits: {
-        fileSize: 150 * 1024 * 1024, // 500MB limit for videos
+        fileSize: 150 * 1024 * 1024, // 150MB limit for media files
     }
 }).single('file');
 
