@@ -53,6 +53,13 @@ export class LocalStorageService implements StorageService {
         return pathLib.join(this.rootPath, path, name || '');
     }
 
+    // Ensure the destination folder exists before writing. Uploads can target a
+    // nested path (e.g. Miscellaneous/Games/other-games) whose subfolder was
+    // never created via createFolder, which otherwise fails the write with ENOENT.
+    private ensureParentDir = async (absolutePath: string) => {
+        await fs.mkdir(pathLib.dirname(absolutePath), {recursive: true});
+    }
+
     createFolder = async (name: string, pathTo?: string): Promise<CreateFolderResponse> => {
         const relativePath = pathLib.join(pathTo || '', name);
         const absolutePath = this.getAbsolutePath(relativePath);
@@ -93,6 +100,7 @@ export class LocalStorageService implements StorageService {
         const relativePath = pathLib.join(pathTo, name);
         const absolutePath = this.getAbsolutePath(relativePath);
         const key = this.generateKey(relativePath);
+        await this.ensureParentDir(absolutePath);
         await fs.appendFile(absolutePath, buffer);
         const link = this.generateLink(relativePath);
         return {
@@ -126,6 +134,7 @@ export class LocalStorageService implements StorageService {
         const absolutePath = this.getAbsolutePath(relativePath);
         const key = this.generateKey(relativePath);
 
+        await this.ensureParentDir(absolutePath);
         await fs.appendFile(absolutePath, Buffer.from(data, 'base64'));
         const link = this.generateLink(relativePath);
         return {
@@ -162,6 +171,7 @@ export class LocalStorageService implements StorageService {
         const absolutePath = this.getAbsolutePath(relativePath);
         const key = this.generateKey(relativePath);
 
+        await this.ensureParentDir(absolutePath);
         await fs.writeFile(absolutePath, file.buffer);
         const link = this.generateLink(relativePath);
         return {

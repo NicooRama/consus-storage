@@ -9,7 +9,13 @@ services:
     ports:
       - "9614:9614"
     volumes:
-      - "D:/Kaizen/Storage:/app/public"
+      - "/home/consus/Storage:/app/public"
     env_file:
       - .env.production
     restart: unless-stopped
+    networks:
+      - consus-network
+
+networks:
+  consus-network:
+    external: true

@@ -232,6 +232,25 @@ describe('LocalStorageService - Integration Tests', () => {
             expect(exists).toBe(true);
         });
 
+        it('should create the destination folder when it does not exist yet', async () => {
+            const fileName = 'kingler_grid_x10.png';
+            // Nested path whose subfolder was never created via createFolder.
+            const pathTo = 'Miscellaneous/Games/other-games';
+            // Real 1x1 transparent PNG
+            const base64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+            // Intentionally do NOT mkdir pathTo — the upload must create it.
+            const result = await service.uploadMediaByBase64(fileName, pathTo, base64);
+
+            expect(result.name).toBe(fileName);
+
+            const filePath = path.join(testRootPath, pathTo, fileName);
+            expect(fs.existsSync(filePath)).toBe(true);
+
+            const stats = await fs.promises.stat(filePath);
+            expect(stats.size).toBeGreaterThan(0);
+        });
+
         it('should throw error for invalid base64 format', async () => {
             const fileName = 'test-image.jpg';
             const pathTo = 'uploads';
