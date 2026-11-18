@@ -7,7 +7,7 @@ services:
         BRANCH: ${BRANCH:-master}
     container_name: consus-storage-app
     ports:
-      - "9614:9614"
+      - "127.0.0.1:9614:9614"
     volumes:
       - "/home/consus/Storage:/app/public"
     env_file:
