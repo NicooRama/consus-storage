@@ -409,6 +409,16 @@ describe('LocalStorageService - Integration Tests', () => {
             expect(result).toEqual([]);
         });
 
+        it('should return empty array for a folder that does not exist yet', async () => {
+            const result = await service.listFiles('never-created/user_1');
+
+            expect(result).toEqual([]);
+        });
+
+        it('should still reject paths that escape the root', async () => {
+            await expect(service.listFiles('../outside')).rejects.toThrow();
+        });
+
         it('should filter out directories and only return files', async () => {
             const pathTo = 'mixed-content';
             const mixedPath = path.join(testRootPath, pathTo);

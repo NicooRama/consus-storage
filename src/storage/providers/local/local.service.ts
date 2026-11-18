@@ -105,8 +105,15 @@ export class LocalStorageService implements StorageService {
         return this.save(name, pathTo, file.buffer);
     }
 
+    /* Una carpeta que todavía no existe (p. ej. la de un usuario que nunca subió nada) está vacía, no es un error. */
     listFiles = async (path: string): Promise<ListFilesResponse> => {
-        const filesAndFolders = await fs.readdir(this.getAbsolutePath(path));
+        let filesAndFolders: string[];
+        try {
+            filesAndFolders = await fs.readdir(this.getAbsolutePath(path));
+        } catch (e: any) {
+            if (e?.code === 'ENOENT') return [];
+            throw e;
+        }
         const files = filesAndFolders.filter(file => fsCbs.statSync(this.getAbsolutePath(path, file)).isFile());
         return files.map(file => ({
             name: file,
