@@ -299,82 +299,86 @@ describe('LocalStorageService - Integration Tests', () => {
     });
 
     describe('uploadMediaMultipart', () => {
+        /* Los primeros bytes de un MP4 y de un WebM: el tipo se detecta por la firma. */
+        const MP4 = Buffer.concat([Buffer.from('000000206674797069736f6d', 'hex'), Buffer.from('mock video data')]);
+        const WEBM = Buffer.concat([Buffer.from('1a45dfa3', 'hex'), Buffer.from('mock webm data')]);
+        const file = (buffer: Buffer, originalname = 'original-video.mp4'): MulterFile => ({
+            fieldname: 'file', originalname, encoding: '7bit', mimetype: 'video/mp4', buffer, size: buffer.length,
+        });
+
+        beforeEach(async () => {
+            await fs.promises.mkdir(path.join(testRootPath, 'uploads'), { recursive: true });
+        });
+
         it('should upload video from multipart file successfully', async () => {
-            const fileName = 'test-video.mp4';
-            const pathTo = 'uploads';
-            const mockFile: MulterFile = {
-                fieldname: 'video',
-                originalname: 'original-video.mp4',
-                encoding: '7bit',
-                mimetype: 'video/mp4',
-                buffer: Buffer.from('mock video data'),
-                size: 1024,
-            };
-
-            await fs.promises.mkdir(path.join(testRootPath, pathTo), { recursive: true });
-
-            const result = await service.uploadMediaMultipart(fileName, mockFile, pathTo);
+            const result = await service.uploadMediaMultipart('test-video.mp4', file(MP4), 'uploads');
 
             expect(result).toEqual({
-                name: fileName,
+                name: 'test-video.mp4',
                 key: expect.any(String),
-                previewLink: expect.stringContaining(fileName),
-                relativePath: expect.stringContaining(fileName),
-                link: expect.stringContaining(fileName),
+                previewLink: expect.stringContaining('test-video.mp4'),
+                relativePath: expect.stringContaining('test-video.mp4'),
+                link: expect.stringContaining('test-video.mp4'),
             });
-
-            const filePath = path.join(testRootPath, pathTo, fileName);
-            const exists = fs.existsSync(filePath);
-            expect(exists).toBe(true);
-
-            const content = await fs.promises.readFile(filePath);
-            expect(content.toString()).toBe('mock video data');
+            const content = await fs.promises.readFile(path.join(testRootPath, 'uploads', 'test-video.mp4'));
+            expect(content.equals(MP4)).toBe(true);
         });
 
-        it('should auto-detect extension from original filename when name has no extension', async () => {
-            const fileName = 'test-video';
-            const pathTo = 'uploads';
-            const mockFile: MulterFile = {
-                fieldname: 'video',
-                originalname: 'original-video.mp4',
-                encoding: '7bit',
-                mimetype: 'video/mp4',
-                buffer: Buffer.from('mock video data'),
-                size: 1024,
-            };
-
-            await fs.promises.mkdir(path.join(testRootPath, pathTo), { recursive: true });
-
-            const result = await service.uploadMediaMultipart(fileName, mockFile, pathTo);
-
-            expect(result.name).toBe('test-video.mp4');
-
-            const filePath = path.join(testRootPath, pathTo, 'test-video.mp4');
-            const exists = fs.existsSync(filePath);
-            expect(exists).toBe(true);
-        });
-
-        it('should preserve extension when name already has one', async () => {
-            const fileName = 'test-video.webm';
-            const pathTo = 'uploads';
-            const mockFile: MulterFile = {
-                fieldname: 'video',
-                originalname: 'original-video.mp4',
-                encoding: '7bit',
-                mimetype: 'video/mp4',
-                buffer: Buffer.from('mock video data'),
-                size: 1024,
-            };
-
-            await fs.promises.mkdir(path.join(testRootPath, pathTo), { recursive: true });
-
-            const result = await service.uploadMediaMultipart(fileName, mockFile, pathTo);
-
+        it('detecta la extensión por el contenido cuando el nombre no la trae', async () => {
+            const result = await service.uploadMediaMultipart('test-video', file(WEBM), 'uploads');
             expect(result.name).toBe('test-video.webm');
+            expect(fs.existsSync(path.join(testRootPath, 'uploads', 'test-video.webm'))).toBe(true);
+        });
 
-            const filePath = path.join(testRootPath, pathTo, 'test-video.webm');
-            const exists = fs.existsSync(filePath);
-            expect(exists).toBe(true);
+        it('mantiene la extensión del nombre si coincide con el contenido', async () => {
+            const result = await service.uploadMediaMultipart('test-video.webm', file(WEBM), 'uploads');
+            expect(result.name).toBe('test-video.webm');
+        });
+
+        it('reemplaza una extensión que no coincide con el contenido (un .html no se guarda como .html)', async () => {
+            const result = await service.uploadMediaMultipart('pagina.html', file(MP4, 'pagina.html'), 'uploads');
+            expect(result.name).toBe('pagina.mp4');
+            expect(fs.existsSync(path.join(testRootPath, 'uploads', 'pagina.html'))).toBe(false);
+        });
+
+        it('rechaza lo que no es imagen, audio, video ni PDF', async () => {
+            const html = Buffer.from('<html><script>alert(1)</script></html>');
+            await expect(service.uploadMediaMultipart('x', file(html, 'x.html'), 'uploads'))
+                .rejects.toMatchObject({name: 'InvalidFileError', status: 415});
+        });
+
+        it('volver a subir con el mismo nombre reemplaza el archivo (no lo concatena)', async () => {
+            await service.uploadMediaMultipart('mismo.mp4', file(MP4), 'uploads');
+            await service.uploadMediaMultipart('mismo.mp4', file(MP4), 'uploads');
+            const content = await fs.promises.readFile(path.join(testRootPath, 'uploads', 'mismo.mp4'));
+            expect(content.length).toBe(MP4.length);
+        });
+
+        it.each([
+            ['../../afuera', 'uploads'],
+            ['ok', '../..'],
+            ['ok', '/etc'],
+            ['ok', 'uploads/../../..'],
+            ['a/b', 'uploads'],
+        ])('no escribe fuera del almacenamiento (name=%s, path=%s)', async (name, pathTo) => {
+            await expect(service.uploadMediaMultipart(name, file(MP4), pathTo))
+                .rejects.toMatchObject({name: 'InvalidFileError'});
+        });
+    });
+
+    describe('uploadMediaByUrl (SSRF)', () => {
+        it.each([
+            'http://127.0.0.1:9614/storage/api/health',
+            'http://localhost/',
+            'http://169.254.169.254/latest/meta-data/',
+            'http://10.0.0.1/',
+            'http://[::1]/',
+        ])('no descarga de una dirección interna: %s', async (url) => {
+            await expect(service.uploadMediaByUrl('x', 'uploads', url)).rejects.toMatchObject({name: 'InvalidFileError'});
+        });
+
+        it('no descarga con un protocolo que no sea http/https', async () => {
+            await expect(service.uploadMediaByUrl('x', 'uploads', 'file:///etc/passwd')).rejects.toMatchObject({name: 'InvalidFileError'});
         });
     });
 

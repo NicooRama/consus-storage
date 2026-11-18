@@ -7,22 +7,14 @@ import { MulterFile } from './storage.interface';
 // Memory storage configuration - files are stored in memory as Buffer
 const storage = multer.memoryStorage();
 
-// File filter for media files (images, audio, video)
-const mediaFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
-    // Accept image, audio, and video files
-    if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('audio/') || file.mimetype.startsWith('video/')) {
-        cb(null, true);
-    } else {
-        cb(null, false);
-    }
-};
-
 // Media file upload configuration
+/* Sin fileFilter por mimetype: lo manda el cliente y se puede falsear. El tipo lo
+   decide el contenido, en LocalStorageService (ver file.safety.ts). */
 export const uploadMedia = multer({
     storage: storage,
-    fileFilter: mediaFilter,
     limits: {
         fileSize: 150 * 1024 * 1024, // 150MB limit for media files
+        files: 1,
     }
 }).single('file');
 

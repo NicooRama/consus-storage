@@ -10,7 +10,8 @@ import pathLib from 'path';
 import fsCbs from 'fs';
 import {StrUtils} from "@consus/js-utils";
 import {config} from "../../../core/config";
-import {getImageByUrl, getMediaByUrl, getExtensionFromArrayBuffer} from "../../storage.utils";
+import {checkMedia, fileNameFor, InvalidFileError, isSafeFileName, isSafeFolderPath, resolveInside} from "../../file.safety";
+import {fetchRemoteFile} from "../../remote.fetch";
 
 const fs = fsCbs.promises;
 
@@ -27,30 +28,10 @@ export class LocalStorageService implements StorageService {
             .replace(/\./g, '-').replace(/\//g, '-').replace(/\\/g, '-').trim().replace(/ /g, '-').toLowerCase();
     }
 
-    private getExtensionFromMimeType = (mimeType: string): string | null => {
-        const extensionMap: { [key: string]: string } = {
-            'image/jpeg': '.jpg',
-            'image/jpg': '.jpg',
-            'image/png': '.png',
-            'image/gif': '.gif',
-            'image/webp': '.webp',
-            'image/svg+xml': '.svg',
-            'video/mp4': '.mp4',
-            'video/mpeg': '.mpeg',
-            'video/quicktime': '.mov',
-            'video/x-msvideo': '.avi',
-            'video/webm': '.webm',
-            'audio/mpeg': '.mp3',
-            'audio/wav': '.wav',
-            'audio/ogg': '.ogg',
-            'application/pdf': '.pdf'
-        };
-
-        return extensionMap[mimeType] || null;
-    }
-
+    /* Toda ruta pasa por acá: si un `path` o un `name` intentan salir de la raíz (`..`), falla. */
     private getAbsolutePath = (path: string, name?: string) => {
-        return pathLib.join(this.rootPath, path, name || '');
+        if (!isSafeFolderPath(path)) throw new InvalidFileError(`Carpeta inválida: ${path}`);
+        return resolveInside(this.rootPath, path || '', name || '');
     }
 
     // Ensure the destination folder exists before writing. Uploads can target a
@@ -61,8 +42,9 @@ export class LocalStorageService implements StorageService {
     }
 
     createFolder = async (name: string, pathTo?: string): Promise<CreateFolderResponse> => {
+        if (!isSafeFileName(name)) throw new InvalidFileError(`Nombre de carpeta inválido: ${name}`);
         const relativePath = pathLib.join(pathTo || '', name);
-        const absolutePath = this.getAbsolutePath(relativePath);
+        const absolutePath = this.getAbsolutePath(pathTo || '', name);
         const key = this.generateKey(relativePath);
         const resultPath = await fs.mkdir(absolutePath, {recursive: true});
         if(!resultPath) {
@@ -84,27 +66,22 @@ export class LocalStorageService implements StorageService {
         return `${this.host}/${path}`;
     }
 
-    uploadMediaByUrl = async (name: string, pathTo: string, url: string): Promise<UploadMediaFileResponse> => {
-        let {data, extension} = await getImageByUrl(url);
-
-        const buffer = Buffer.from(data);
-
-
-        // Auto-detect extension from response if not present
-        if (!name.includes('.')) {
-            if (extension) {
-                name = name + '.' + extension;
-            }
-        }
-
-        const relativePath = pathLib.join(pathTo, name);
-        const absolutePath = this.getAbsolutePath(relativePath);
+    /**
+     * Guarda el archivo con la extensión de su contenido (ver `file.safety.ts`).
+     * `writeFile` y no `appendFile`: volver a subir con el mismo nombre lo reemplaza
+     * en vez de pegarle los bytes nuevos al final del viejo.
+     */
+    private save = async (name: string, pathTo: string, buffer: Buffer): Promise<UploadMediaFileResponse> => {
+        const media = checkMedia(buffer);
+        const fileName = fileNameFor(name, media);
+        const relativePath = pathLib.join(pathTo || '', fileName);
+        const absolutePath = this.getAbsolutePath(pathTo || '', fileName);
         const key = this.generateKey(relativePath);
         await this.ensureParentDir(absolutePath);
-        await fs.appendFile(absolutePath, buffer);
+        await fs.writeFile(absolutePath, buffer);
         const link = this.generateLink(relativePath);
         return {
-            name,
+            name: fileName,
             key,
             previewLink: link,
             relativePath: `/${relativePath}`,
@@ -112,75 +89,20 @@ export class LocalStorageService implements StorageService {
         }
     }
 
+    uploadMediaByUrl = async (name: string, pathTo: string, url: string): Promise<UploadMediaFileResponse> => {
+        return this.save(name, pathTo, await fetchRemoteFile(url));
+    }
 
     uploadMediaByBase64 = async (name: string, pathTo: string, base64: string): Promise<UploadMediaFileResponse> => {
-        const matches = base64.match(/^data:([A-Za-z0-9\-+/]+);base64,(.+)$/);
+        const matches = base64.match(/^data:([A-Za-z0-9\-+/.]+);base64,([\s\S]+)$/);
         if (!matches) {
-            throw new Error('Invalid base64 format. Expected format: data:[mediatype];base64,[data]');
+            throw new InvalidFileError('Invalid base64 format. Expected format: data:[mediatype];base64,[data]');
         }
-
-        const mimeType = matches[1];
-        const data = matches[2];
-
-        // Auto-detect extension from MIME type if not present
-        if (!name.includes('.')) {
-            const extension = this.getExtensionFromMimeType(mimeType);
-            if (extension) {
-                name = name + extension;
-            }
-        }
-
-        const relativePath = pathLib.join(pathTo, name);
-        const absolutePath = this.getAbsolutePath(relativePath);
-        const key = this.generateKey(relativePath);
-
-        await this.ensureParentDir(absolutePath);
-        await fs.appendFile(absolutePath, Buffer.from(data, 'base64'));
-        const link = this.generateLink(relativePath);
-        return {
-            name,
-            key,
-            previewLink: link,
-            relativePath: `/${relativePath}`,
-            link: link
-        }
+        return this.save(name, pathTo, Buffer.from(matches[2], 'base64'));
     }
 
     uploadMediaMultipart = async (name: string, file: MulterFile, pathTo: string): Promise<UploadMediaFileResponse> => {
-        // Auto-detect extension if not present
-        if(!name.includes('.')) {
-            let extension = '';
-
-            if(file.originalname) {
-                extension = pathLib.extname(file.originalname);
-            }
-
-            if(!extension) {
-                const detectedExtension = getExtensionFromArrayBuffer(file.buffer);
-                if(detectedExtension) {
-                    extension = '.' + detectedExtension;
-                }
-            }
-
-            if(extension) {
-                name = name + extension;
-            }
-        }
-
-        const relativePath = pathLib.join(pathTo, name);
-        const absolutePath = this.getAbsolutePath(relativePath);
-        const key = this.generateKey(relativePath);
-
-        await this.ensureParentDir(absolutePath);
-        await fs.writeFile(absolutePath, file.buffer);
-        const link = this.generateLink(relativePath);
-        return {
-            name,
-            key,
-            previewLink: link,
-            relativePath: `/${relativePath}`,
-            link: link
-        }
+        return this.save(name, pathTo, file.buffer);
     }
 
     listFiles = async (path: string): Promise<ListFilesResponse> => {
