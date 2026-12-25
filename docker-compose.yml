@@ -3,7 +3,7 @@ services:
     build:
       context: .
       args:
-        BITBUCKET_TOKEN: ${BITBUCKET_TOKEN}
+        GITHUB_TOKEN: ${GITHUB_TOKEN}
         BRANCH: ${BRANCH:-master}
     container_name: consus-storage-app
     ports:

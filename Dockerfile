@@ -3,13 +3,13 @@ FROM node:18-alpine AS builder
 
 RUN apk add --no-cache git
 
-ARG BITBUCKET_TOKEN
+ARG GITHUB_TOKEN
 ARG BRANCH=master
 
 WORKDIR /build
 
 RUN git clone --branch ${BRANCH} --depth 1 \
-    https://NicooRama:${BITBUCKET_TOKEN}@bitbucket.org/NicooRama/consus-storage.git .
+    https://NicooRama:${GITHUB_TOKEN}@github.com/NicooRama/consus-storage.git .
 
 RUN npm ci
 RUN npm run build
